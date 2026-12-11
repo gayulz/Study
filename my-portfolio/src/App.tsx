@@ -1,74 +1,43 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import { useEffect, useRef } from "react";
-import Header from "./components/Header";
-import Hero from "./components/Hero";
-import About from "./components/About";
-import Skills from "./components/Skills";
-import Projects from "./components/Projects";
-import Experience from "./components/Experience";
-import Learning from "./components/Learning";
-import Writing from "./components/Writing";
-import Contact from "./components/Contact";
-import { NavigationProvider, useNavigation } from './contexts/NavigationContext';
-import type { SectionName } from "./contexts/NavigationContext";
-
-function MainContent() {
-        const { setActiveSection } = useNavigation();
-        const observer = useRef<IntersectionObserver | null>(null);
-
-        useEffect(() => {
-                // Intersection Observer 설정: 화면의 상단 1/3 지점을 지날 때 섹션 활성화
-                observer.current = new IntersectionObserver((entries) => {
-                        entries.forEach((entry) => {
-                                if (entry.isIntersecting) {
-                                        setActiveSection(entry.target.id as SectionName);
-                                }
-                        });
-                }, {
-                        // 화면 상단 30%와 하단 50%를 제외한 영역에 진입했을 때 감지
-                        rootMargin: "-30% 0px -50% 0px",
-                        threshold: 0
-                });
-
-                // 감시 대상 섹션들
-                const sectionIds = ["home", "about", "skills", "projects", "experience", "learning", "writing", "contact"];
-                sectionIds.forEach(id => {
-                        const element = document.getElementById(id);
-                        if (element) {
-                                observer.current?.observe(element);
-                        }
-                });
-
-                return () => observer.current?.disconnect();
-        }, [setActiveSection]);
-
-        return (
-                <div className="min-h-screen bg-tech-black text-white">
-                        <Header />
-                        <div className="lg:pl-64">
-                                <main>
-                                        <Hero />
-                                        <About />
-                                        <Skills />
-                                        <Projects />
-                                        <Experience />
-                                        <Learning />
-                                        <Writing />
-                                        <Contact />
-                                </main>
-                        </div>
-                </div>
-        );
-}
+import { About } from "./components/home/About.tsx";
+import { Education, Experience } from "./components/home/Background.tsx";
+import { Contact } from "./components/home/Contact.tsx";
+import { Github } from "./components/home/Github.tsx";
+import { Intro } from "./components/home/Intro.tsx";
+import { Projects } from "./components/home/Projects.tsx";
+import { Skills } from "./components/home/Skills.tsx";
+import { Demo } from "./components/detail/Demo.tsx";
+import { DetailIntro, Records, Results } from "./components/detail/DetailContent.tsx";
+import { IconSymbols } from "./components/shared/Icon.tsx";
+import { Topbar } from "./components/shared/Topbar.tsx";
+import { projectDetails } from "./data/detail.ts";
+import { useCinema } from "./hooks/useCinema.ts";
+import { useMagnet } from "./hooks/useMagnet.ts";
+import { useIntro } from "./hooks/useIntro.ts";
+import { useReducedMotion } from "./hooks/useMotion.ts";
+import { usePageEffects } from "./hooks/usePageEffects.ts";
+import { useRoute } from "./hooks/useRoute.ts";
 
 export default function App() {
-        return (
-                <NavigationProvider>
-                        <MainContent />
-                </NavigationProvider>
-        );
+	const reduced = useReducedMotion();
+	const intro = useIntro(reduced);
+	const route = useRoute(reduced);
+	const locked = intro.loading || !!route.curtain;
+	usePageEffects(route.route, locked);
+	useCinema(route.view, reduced);
+	useMagnet(route.view, reduced);
+	/* 상세 화면은 열 때마다 새로 만들어 시연이 첫 시나리오부터 다시 재생되게 한다. */
+	const detail = route.view === "detail" ? projectDetails[route.route] : undefined;
+	const curtainTarget = route.curtain?.target;
+	const curtainDetail = curtainTarget && curtainTarget !== "home" ? projectDetails[curtainTarget] : undefined;
+	return <>
+		<IconSymbols />
+		<div id="loading" className={`loading${intro.leaving ? " leaving" : ""}`} hidden={!intro.loading} aria-hidden="true"><div className="loading-word"><span id="loading-word">{intro.word}</span></div></div>
+		<div id="curtain" className={`curtain${route.curtain ? ` ${route.curtain.phase}` : ""}`} aria-hidden="true"><div className="curtain-label"><span className="number" id="curtain-number" hidden={!curtainDetail}>{curtainDetail?.number}</span><span className="curtain-title" id="curtain-title">{curtainDetail ? curtainDetail.title : "Projects"}</span></div></div>
+		<div id="interaction-shield" className="interaction-shield" hidden={!locked} aria-hidden="true" />
+		<Topbar view={route.view} detail={detail} reduced={reduced} locked={locked} onHome={route.home} />
+		<main id="home-view" hidden={route.view !== "home"} inert={locked}><Intro /><div className="cinema" id="cinema"><About /><div className="cinema-runway" aria-hidden="true" /></div><Skills /><Projects onDetail={route.detail} /><Experience /><Education /><Github /><Contact /></main>
+		<footer className="site-footer" id="home-footer" hidden={route.view !== "home"} inert={locked}><div className="container">© 2026 Gayul Kim</div></footer>
+		{detail && <main id="detail-view" key={route.route} inert={locked}><DetailIntro detail={detail} />{detail.demo && <Demo demo={detail.demo} reduced={reduced} />}<Records detail={detail} /><Results detail={detail} onHome={route.homeLink} /></main>}
+		{detail && <footer className="site-footer" id="detail-footer" inert={locked}><div className="container">© 2026 Gayul Kim</div></footer>}
+	</>;
 }

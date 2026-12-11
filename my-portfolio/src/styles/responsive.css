@@ -1,0 +1,96 @@
+@media (max-width: 1024px) {
+	.repo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.scene-svg .node-sub { display: none; }
+}
+@media (max-width: 1023px) {
+	#demo-player { display: flex; flex-direction: column; }
+	.scenarios { order: 0; }
+	.demo-layout { display: contents; }
+	.demo-stage { order: 1; }
+	.step-list { order: 3; flex-direction: row; gap: 8px; overflow-x: auto; padding: 16px 0; border: 0; border-top: 1px solid var(--line); scrollbar-width: none; }
+	.step-list::-webkit-scrollbar { display: none; }
+	.step-button { width: auto; min-height: 40px; flex: none; padding: 5px 12px 5px 5px; border: 1px solid var(--line-2); border-radius: 999px; }
+	.demo-panel { order: 4; min-height: 420px; padding: 24px 0; border: 0; border-top: 1px solid var(--line); }
+	.demo-panel::before { display: none; }
+	.demo-controls { order: 2; margin-top: 0; }
+	.demo-progress { order: 5; }
+	.flow-table-wrap { order: 6; }
+	.data-table .desktop-column, .desktop-flow { display: none; }
+	.data-table th:first-child, .data-table td:first-child { width: 54px; }
+	.flow-expand { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+	.flow-extra.open { display: table-row; }
+	.flow-extra td { padding: 8px 12px 18px 54px; color: var(--fg-2); }
+	.flow-extra dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; }
+	.flow-extra dt { color: var(--fg-3); }
+}
+@media (max-width: 860px) {
+	.container { width: min(calc(100% - 64px), var(--container)); }
+	.topbar-inner { grid-template-columns: 1fr auto 1fr; gap: 10px; }
+	.nav-token:not([aria-current="location"]) { display: none; }
+	.progress-numbers { gap: 7px; }
+	.section { padding: 96px 0; }
+	.section-head { grid-template-columns: 1fr; gap: 22px; }
+	.section-head > div, .section-head > p { grid-column: auto; }
+	.repo-grid { grid-template-columns: 1fr; }
+	.strength-row, .skill-row, .experience-intro, .timeline-row, .education-row, .record, .results-list li { grid-template-columns: 1fr; gap: 14px; }
+	.strength-row > .number, .strength-row > div:not(.pills), .strength-row .pills, .skill-row h3, .skill-row .pills, .experience-intro > div, .experience-intro > p, .timeline-row .timeline-date, .timeline-row p, .education-row .number, .education-row p, .education-row time, .record-heading .number, .record-heading h3, .record > div:not(.record-heading), .results-list li::before, .results-list li > span { grid-column: 1; }
+	.project-toggle { grid-template-columns: minmax(0, 1fr) 24px; gap: 12px; }
+	.project-toggle .number { grid-column: 1; grid-row: 1; }
+	.project-meta { grid-column: 1; grid-row: 2; padding: 0; }
+	.project-title { grid-column: 1; grid-row: 3; }
+	.project-toggle > .icon { grid-column: 2; grid-row: 1 / 4; }
+	.project-content { grid-template-columns: 1fr; }
+	.project-content > *, .project-content > :first-child { grid-column: 1; }
+	.detail-meta { grid-template-columns: 1fr; }
+	.meta-item:nth-child(odd), .meta-item:nth-child(even) { grid-column: 1; padding: 24px 0; border-right: 0; }
+}
+@media (max-width: 640px) {
+	.container { width: calc(100% - 40px); }
+	.progress-numbers { font-size: 10px; }
+	.section { padding: 72px 0; }
+	.section-head { padding-bottom: 28px; }
+	.section-kicker { margin-bottom: 20px; }
+	.intro-lead { font-size: 19px; }
+	.intro-copy .small { margin-top: 12px; font-size: 13px; }
+	.intro-name { font-size: clamp(56px, 15vw, 100px); }
+	.strength-row { gap: 18px; padding: 36px 0; }
+	.skill-row { grid-template-columns: 1fr; gap: 14px; }
+	.skills-marquee { padding-bottom: 44px; }
+	.project-content { gap: 22px; }
+	.experience-intro { grid-template-columns: 1fr; gap: 20px; }
+	.timeline-row { grid-template-columns: 1fr; gap: 8px; }
+	.education-row { grid-template-columns: 1fr; gap: 7px; }
+	.repo-grid { grid-template-columns: 1fr; }
+	.repo { min-height: 175px; }
+	.contact-grid { grid-template-columns: 1fr; }
+	.mail-button { width: 136px; height: 136px; }
+	.detail-hero { padding: calc(var(--bar-h) + 70px) 0 72px; }
+	.detail-meta { margin-top: 48px; }
+	.meta-item { min-height: 0; padding: 18px 14px 18px 0; }
+	.meta-item dd { font-size: 14px; }
+	.detail-overview { padding-top: 48px; }
+	.scenarios { flex-wrap: nowrap; column-gap: 14px; overflow-x: auto; scrollbar-width: none; }
+	.scenarios::-webkit-scrollbar { display: none; }
+	.scenario-button { flex: none; white-space: nowrap; }
+	.speed-control { margin-left: 0; }
+	.record-step { grid-template-columns: 1fr; gap: 10px; }
+	.comparison { padding: 18px; }
+	.comparison div + div { padding-left: 15px; }
+}
+@media (max-width: 640px), (max-aspect-ratio: 1/1) {
+	.intro { top: min(0px, calc(100svh - 600px)); min-height: 600px; padding-top: calc(var(--bar-h) + 36px); }
+	.intro-inner { grid-template-rows: auto auto 1fr auto; padding-bottom: 24px; }
+	.intro-role, .intro-copy { grid-column: 1 / -1; }
+	.intro-copy { align-self: start; padding: 28px 0 0; }
+	/* 인물 머리가 소개 글보다 아래에서 시작하도록 높이를 줄인다. --copy-bottom 은 usePageEffects 가 넣는다. */
+	.intro-figure { right: -6%; height: min(58%, 760px, calc(100% - var(--copy-bottom, 0px) - 16px)); }
+	.intro-name { grid-row: 4; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0ms !important; }
+	.reveal { opacity: 1; transform: none; }
+	.marquee-track { animation: none; }
+	.name-word span { transform: none; }
+	.intro-figure { opacity: 1; }
+}
+	
