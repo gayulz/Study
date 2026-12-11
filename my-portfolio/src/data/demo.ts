@@ -16,31 +16,33 @@ export interface DemoData {
 const step = (id: string, title: string, link: string, from: string, to: string, packet: string, desc: string, check: string, outcome: Step["outcome"] = "pass", reverse = false): Step => ({ id, title, link, from, to, packet, desc, check, outcome, reverse });
 
 const hubSteps = {
-	collect: step("collect", "매시 수집", "source-collector", "작업 원천", "수집기", "수집", "PC의 작업 기록과 AI 대화 원문을 매시 훑습니다.", "원천은 읽기만 하고 고치지 않음"),
+	collect: step("collect", "매시 수집", "source-collector", "작업 원천", "수집기", "수집", "AI 대화 원문과 등록한 저장소의 커밋을 매시 훑습니다.", "원천은 읽기만 하고 고치지 않음"),
 	note: step("note", "노트 기록", "collector-vault", "수집기", "노트 볼트", "노트", "1차로 정리한 기록을 정해진 위치의 노트로 남깁니다.", "정해진 위치에만 씀"),
 	index: step("index", "색인", "vault-search", "노트 볼트", "검색 엔진", "색인", "노트를 조각내 Lucene(Nori 한국어 분석기)으로 색인하고 로컬 임베딩(bge-m3)을 만듭니다.", "비밀 노트는 읽지 않음"),
 	query: step("query", "기억 검색", "search-agents", "AI 도구", "검색 엔진", "검색", "여러 AI 도구가 같은 검색 도구 하나로 기억을 찾습니다.", "개인 노트 결과만 돌려줌", "pass", true),
-	answer: step("answer", "결과 합치기", "search-agents", "검색 엔진", "AI 도구", "RRF", "BM25 점수와 의미 검색 순위를 RRF로 섞어 돌려줍니다.", "임베딩은 로컬에서만 계산"),
-	implement: step("implement", "구현", "agents-verify", "AI 도구", "기계 검증", "변경", "구현 AI가 작업 가지에서 만든 변경을 넘깁니다.", "작업 가지 밖은 건드리지 않음"),
-	review: step("review", "독립 검토", "agents-verify", "기계 검증", "AI 도구", "검토", "구현에 쓰지 않은 다른 AI가 같은 변경을 독립 검토합니다.", "구현 AI와 검토 AI 분리", "pass", true),
-	apply: step("apply", "기계 검증과 반영", "verify-source", "기계 검증", "작업 원천", "반영", "관련 시험을 통과한 변경만 사람이 읽고 작업 폴더에 반영합니다.", "시험 통과와 사람 확인 뒤에만 반영"),
+	answer: step("answer", "결과 합치기", "search-agents", "검색 엔진", "AI 도구", "RRF", "BM25 순위와 의미 검색 순위를 RRF로 섞어 돌려줍니다.", "임베딩은 로컬에서만 계산"),
+	implement: step("implement", "구현", "agents-verify", "AI 도구", "기계 검증", "변경", "구현 AI가 작업 가지에서 만든 변경을 기계 검증에 넘깁니다.", "허용 경로, 500줄 제한, 시험을 검사"),
+	review: step("review", "독립 검토", "agents-verify", "기계 검증", "AI 도구", "검토", "구현에 쓰지 않은 다른 AI가 기계 검증 결과와 변경을 함께 검토합니다.", "검토 AI는 읽기 전용", "pass", true),
+	apply: step("apply", "반영", "verify-source", "기계 검증", "작업 원천", "반영", "기계 검증과 독립 검토를 모두 통과한 변경만 본 저장소에 한 커밋으로 반영합니다.", "작업 중인 파일과 겹치면 반영하지 않음"),
 };
 const blogSteps = {
-	pick: step("pick", "소재 채택", "news-pipeline", "뉴스 소재", "원고 파이프라인", "소재", "사람이 큐에서 고른 소재만 원고 작업을 시작합니다.", "고른 소재만 진행"),
-	draft: step("draft", "초안", "pipeline-local", "원고 파이프라인", "로컬 LLM", "초안", "초안은 로컬 LLM(gemma4)으로 먼저 씁니다.", "외부로 나가는 데이터를 줄임"),
-	fact: step("fact", "사실 확인", "news-pipeline", "원고 파이프라인", "뉴스 소재", "대조", "초안의 수치와 날짜를 원문 기사와 대조합니다.", "원문과 다르면 다음 단계로 넘기지 않음", "pass", true),
-	gate: step("gate", "형식 게이트", "pipeline-state", "원고 파이프라인", "상태 DB", "게이트", "제목, 요약, 소제목 게이트를 값비싼 윤문보다 먼저 돌리고 결과를 상태로 남깁니다.", "게이트를 통과해야 윤문으로 넘어감"),
-	polish: step("polish", "윤문", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "게이트를 통과한 원고의 문장을 다듬습니다.", "마지막 통과본 보존"),
-	stage: step("stage", "임시저장", "pipeline-editor", "원고 파이프라인", "블로그 편집기", "임시저장", "브라우저 자동화로 블로그 편집기에 임시저장까지만 합니다. 공개 발행 버튼은 사람이 누릅니다.", "저장 직전에 결과 불확실 상태를 먼저 기록"),
+	pick: step("pick", "소재 채택", "news-pipeline", "뉴스 소재", "원고 파이프라인", "소재", "사람이 큐에서 고른 소재로 원고 작업을 시작합니다.", "고른 소재만 진행"),
+	draft: step("draft", "초안", "pipeline-cloud", "원고 파이프라인", "클라우드 LLM", "초안", "기사에서 뽑은 사실 원장을 근거로 클라우드 LLM이 초안을 씁니다.", "확인된 사실이 모자라면 초안을 시작하지 않음"),
+	gate: step("gate", "형식 게이트", "pipeline-state", "원고 파이프라인", "상태 DB", "게이트", "LLM을 쓰지 않는 형식 게이트를 윤문보다 먼저 돌리고 결과를 상태로 남깁니다.", "게이트를 통과해야 윤문으로 넘어감"),
+	ledger: step("ledger", "수치 대조", "pipeline-state", "원고 파이프라인", "상태 DB", "원장 대조", "초안의 수치를 기사에서 뽑아 둔 사실 원장과 대조합니다.", "원장에 없는 수치가 남으면 윤문으로 넘기지 않음"),
+	polish: step("polish", "윤문", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "게이트를 통과한 원고의 문장을 로컬 LLM(gemma4)으로 먼저 다듬습니다.", "게이트가 깨지면 직전 통과본으로 되돌림"),
+	fact: step("fact", "사실 확인", "pipeline-cloud", "원고 파이프라인", "클라우드 LLM", "사실 확인", "검수를 마친 원고를 클라우드 LLM이 출처 기사와 웹 검색으로 대조합니다.", "사실과 다르면 자동으로 고치지 않고 실패로 남김"),
+	stage: step("stage", "임시저장", "pipeline-editor", "원고 파이프라인", "블로그 편집기", "임시저장", "사람이 시작하면 브라우저 자동화로 네이버 편집기에 임시저장까지만 합니다. 네이버 공개 발행 버튼은 사람이 누릅니다.", "저장 개수가 늘어야 완료로 기록"),
 };
 const settleSteps = {
 	https: step("https", "HTTPS 접속", "client-proxy", "관리자 화면", "Nginx", "HTTPS", "80 포트 요청은 443으로 돌리고 HTTPS로만 받습니다.", "HTTP 요청은 HTTPS로 리다이렉트"),
-	request: step("request", "정산 요청", "client-app", "관리자 화면", "SettleTree 서버", "정산 요청", "대리점 사용자가 정산을 요청합니다.", "로그인 사용자의 권한(Spring Security)"),
-	save: step("save", "요청 저장", "app-db", "SettleTree 서버", "PostgreSQL", "PENDING", "요청을 PENDING 상태, 승인 단계 1로 저장합니다.", "없음"),
+	request: step("request", "정산 요청", "client-app", "관리자 화면", "SettleTree 서버", "정산 요청", "대리점 사용자가 정산을 요청합니다.", "USER 역할인지(@PreAuthorize)"),
+	save: step("save", "요청 저장", "app-db", "SettleTree 서버", "PostgreSQL", "PENDING", "요청을 PENDING 상태, 승인 단계 1로 저장합니다.", "선택한 정산 노드가 있는지"),
 	agency: step("agency", "대리점 관리자 승인", "client-app", "관리자 화면", "SettleTree 서버", "1단계 승인", "PENDING을 AGENCY_APPROVED로 넘깁니다.", "현재 승인 단계와 승인자 조직 레벨이 맞는지"),
 	branch: step("branch", "지사 관리자 승인", "client-app", "관리자 화면", "SettleTree 서버", "2단계 승인", "AGENCY_APPROVED를 BRANCH_APPROVED로 넘깁니다.", "현재 승인 단계와 승인자 조직 레벨이 맞는지"),
-	hq: step("hq", "본사 최종 승인", "client-app", "관리자 화면", "SettleTree 서버", "최종 승인", "BRANCH_APPROVED를 COMPLETED로 넘깁니다.", "현재 승인 단계와 승인자 조직 레벨이 맞는지"),
-	split: step("split", "분배 내역 계산", "app-db", "SettleTree 서버", "PostgreSQL", "분배", "DFS로 조직 트리를 돌며 요율대로 나눕니다. 모든 노드에서 내림하고, 남은 낙전은 본사(루트)에 귀속합니다.", "원금과 분배금 합계 일치"),
+	hq: step("hq", "본사 최종 승인", "client-app", "관리자 화면", "SettleTree 서버", "최종 승인", "BRANCH_APPROVED를 COMPLETED로 넘깁니다. 승인 처리에서는 분배를 계산하지 않습니다.", "현재 승인 단계와 승인자 조직 레벨이 맞는지"),
+	detail: step("detail", "정산 상세 조회", "client-app", "관리자 화면", "SettleTree 서버", "상세 조회", "관리자가 정산 상세 화면을 엽니다.", "로그인한 사용자인지"),
+	split: step("split", "분배 내역 계산", "app-db", "SettleTree 서버", "PostgreSQL", "조직 트리", "상세 화면을 열 때마다 조직 트리를 읽어 DFS로 수수료를 계산합니다. 계산 결과는 저장하지 않습니다.", "나눗셈에서 남은 자투리는 본사(루트) 몫에 더함"),
 };
 
 export const hubDemo: DemoData = {
@@ -50,8 +52,8 @@ export const hubDemo: DemoData = {
 		{ id: "collector", kind: "server", label: "수집기", sub: "매시 실행, 원천은 읽기만", at: [5, 0] },
 		{ id: "vault", kind: "database", label: "노트 볼트", sub: "작업 기록 노트", at: [10, 0] },
 		{ id: "search", kind: "gateway", label: "검색 엔진", sub: "BM25와 로컬 임베딩, RRF", at: [10, 7] },
-		{ id: "agents", kind: "messenger", label: "AI 도구", sub: "구현 AI, 검토 AI", at: [5, 7] },
-		{ id: "verify", kind: "server", label: "기계 검증", sub: "관련 시험, 격리 실행", at: [0, 7] },
+		{ id: "agents", kind: "messenger", label: "AI 도구", sub: "기억 검색, 구현 AI, 검토 AI", at: [5, 7] },
+		{ id: "verify", kind: "server", label: "기계 검증", sub: "시험, 허용 경로, 500줄 검사", at: [0, 7] },
 	],
 	links: [
 		{ id: "source-collector", from: "source", to: "collector", via: [] },
@@ -63,9 +65,9 @@ export const hubDemo: DemoData = {
 	],
 	scenarios: [
 		{ id: "memory", title: "기록에서 검색까지", description: "PC의 작업 기록이 노트가 되고 AI 도구의 검색 결과로 돌아오는 과정", steps: [hubSteps.collect, hubSteps.note, hubSteps.index, hubSteps.query, hubSteps.answer] },
-		{ id: "change", title: "AI 변경이 반영되기까지", description: "구현 AI의 변경이 독립 검토와 기계 검증을 거쳐 사람에게 반영되는 과정", steps: [hubSteps.implement, hubSteps.review, hubSteps.apply] },
-		{ id: "isolate", title: "시험이 실제 저장소를 건드리면", description: "시험 안의 git 명령이 실제 저장소 설정에 쓰려고 함", steps: [hubSteps.implement, step("isolate-block", "시험이 실제 저장소를 건드리면", "verify-source", "기계 검증", "작업 원천", "git 명령", "시험 안의 git 명령이 실제 저장소 설정에 쓰려고 합니다.", "하위 프로세스 환경에서 GIT_ 변수를 지워 실제 저장소에 닿지 않음", "blocked")] },
-		{ id: "company", title: "회사 노트 조회", description: "AI 도구가 회사 노트까지 찾으려고 함", steps: [step("company-block", "회사 노트 조회", "search-agents", "AI 도구", "검색 엔진", "회사 노트", "AI 도구가 회사 노트까지 찾으려고 합니다.", "기본 설정에서는 거부(403)하고 개인 노트만 돌려줌", "blocked", true)] },
+		{ id: "change", title: "AI 변경이 반영되기까지", description: "구현 AI의 변경이 기계 검증과 독립 검토를 거쳐 저장소에 반영되는 과정", steps: [hubSteps.implement, hubSteps.review, hubSteps.apply] },
+		{ id: "isolate", title: "시험이 실제 저장소를 건드리면", description: "커밋 훅이 띄운 시험 안의 git 명령이 실제 저장소 설정에 쓰려고 함", steps: [hubSteps.implement, step("isolate-block", "시험이 실제 저장소를 건드리면", "verify-source", "기계 검증", "작업 원천", "git 명령", "커밋 훅이 띄운 시험 안의 git 명령이 실제 저장소 설정에 쓰려고 합니다.", "훅과 관련 시험 실행기가 GIT_ 변수를 지우고 시험을 띄움", "blocked")] },
+		{ id: "company", title: "회사 노트 조회", description: "회사 노트가 기억 검색 도구와 검색 서버에서 각각 막히는 과정", steps: [step("company-tool", "기억 검색 도구", "search-agents", "AI 도구", "검색 엔진", "검색어", "기억 검색 도구는 검색어, 개수, 방식만 받습니다. 회사 노트를 고르는 인자는 보낼 수 없습니다.", "개인 노트 결과만 돌려줌", "pass", true), step("company-block", "검색 서버 직접 호출", "search-agents", "AI 도구", "검색 엔진", "회사 노트", "도구를 거치지 않고 검색 서버를 직접 불러 회사 노트를 요청합니다.", "기본 설정에서는 403으로 거부", "blocked", true)] },
 	],
 };
 
@@ -75,9 +77,9 @@ export const blogDemo: DemoData = {
 		{ id: "news", kind: "messenger", label: "뉴스 소재", sub: "소재 후보, 사람이 고름", at: [-2, 4] },
 		{ id: "pipeline", kind: "server", label: "원고 파이프라인", sub: "상태 기계(DB 상태 전이)", at: [5, 4] },
 		{ id: "state", kind: "database", label: "상태 DB", sub: "SQLite, 단계와 실패 원인", at: [7, -3] },
-		{ id: "local", kind: "server", label: "로컬 LLM", sub: "Ollama gemma4, 먼저 사용", at: [11, 1] },
-		{ id: "cloud", kind: "gateway", label: "클라우드 LLM", sub: "로컬이 실패할 때만", at: [11, 8] },
-		{ id: "editor", kind: "device", label: "블로그 편집기", sub: "브라우저 자동화, 임시저장까지", at: [5, 11] },
+		{ id: "local", kind: "server", label: "로컬 LLM", sub: "Ollama gemma4, 윤문에 먼저 사용", at: [11, 1] },
+		{ id: "cloud", kind: "gateway", label: "클라우드 LLM", sub: "초안, 사실 확인, 검수", at: [11, 8] },
+		{ id: "editor", kind: "device", label: "블로그 편집기", sub: "브라우저 자동화, 네이버는 임시저장까지", at: [5, 11] },
 	],
 	links: [
 		{ id: "news-pipeline", from: "news", to: "pipeline", via: [] },
@@ -87,32 +89,29 @@ export const blogDemo: DemoData = {
 		{ id: "pipeline-editor", from: "pipeline", to: "editor", via: [] },
 	],
 	scenarios: [
-		{ id: "normal", title: "소재에서 임시저장까지", description: "고른 소재가 초안, 사실 확인, 형식 게이트, 윤문을 거쳐 임시저장되는 과정", steps: [blogSteps.pick, blogSteps.draft, blogSteps.fact, blogSteps.gate, blogSteps.polish, blogSteps.stage] },
-		{ id: "fallback", title: "로컬 LLM이 실패하면", description: "로컬 초안이 실패했을 때만 클라우드로 넘기는 과정", steps: [blogSteps.pick, step("local-fail", "로컬 초안 실패", "pipeline-local", "원고 파이프라인", "로컬 LLM", "초안", "로컬 LLM 초안이 실패합니다.", "실패 원인을 기록", "blocked"), step("cloud", "클라우드로 넘김", "pipeline-cloud", "원고 파이프라인", "클라우드 LLM", "초안", "로컬이 실패했을 때만 클라우드 LLM으로 넘깁니다.", "로컬 실패 때만 사용")] },
-		{ id: "resume", title: "재기동으로 멈추면", description: "멈춘 원고를 마지막 통과 단계에서 다시 이어 가는 과정", steps: [step("stop", "작업 중단", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "윤문 중에 재기동이나 시간 초과로 작업이 멈춥니다.", "실패 원인을 상태 DB에 기록", "blocked"), step("read-state", "상태 읽기", "pipeline-state", "상태 DB", "원고 파이프라인", "상태", "DB에 남은 상태 전이로 마지막 통과 단계를 찾습니다.", "마지막 통과본 보존", "pass", true), step("continue", "이어서 윤문", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "실패한 가장 가까운 단계에서 다시 이어 갑니다.", "처음부터 다시 만들지 않음"), blogSteps.stage] },
-		{ id: "mismatch", title: "사실이 다르면", description: "초안의 수치나 날짜가 원문과 다름", steps: [blogSteps.pick, blogSteps.draft, step("fact-block", "사실이 다르면", "news-pipeline", "원고 파이프라인", "뉴스 소재", "대조", "초안의 수치나 날짜가 원문과 다릅니다.", "다음 단계로 넘기지 않고 실패 원인을 남김", "blocked", true)] },
+		{ id: "normal", title: "소재에서 임시저장까지", description: "고른 소재가 초안, 형식 게이트, 수치 대조, 윤문, 사실 확인을 거쳐 임시저장되는 과정", steps: [blogSteps.pick, blogSteps.draft, blogSteps.gate, blogSteps.ledger, blogSteps.polish, blogSteps.fact, blogSteps.stage] },
+		{ id: "fallback", title: "로컬 LLM이 실패하면", description: "로컬 윤문이 실패했을 때만 클라우드로 넘기는 과정", steps: [blogSteps.gate, step("local-fail", "로컬 윤문 실패", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "로컬 LLM 윤문이 실패하거나 빈 응답을 돌려줍니다.", "실패를 호출 기록에 남김", "blocked"), step("cloud", "클라우드로 넘김", "pipeline-cloud", "원고 파이프라인", "클라우드 LLM", "윤문", "로컬이 실패했을 때만 클라우드 LLM으로 윤문을 넘깁니다.", "클라우드도 실패하면 원고를 그대로 둠")] },
+		{ id: "resume", title: "재기동으로 멈추면", description: "멈춘 원고를 초안을 다시 쓰지 않고 게이트부터 다시 이어 가는 과정", steps: [step("stop", "작업 중단", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "윤문 중에 데몬이 재기동되어 작업이 멈춥니다.", "다음 기동 때 중단 원인을 상태 DB에 기록", "blocked"), step("read-state", "상태 읽기", "pipeline-state", "상태 DB", "원고 파이프라인", "상태", "감독기가 DB에 남은 실패 기록을 읽고 재개할 단계를 정합니다.", "프로세스 중단은 한 번만 자동 재개", "pass", true), step("continue", "이어서 윤문", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "초안을 다시 쓰지 않고 게이트를 다시 통과한 뒤 윤문을 이어 갑니다.", "처음부터 다시 만들지 않음"), blogSteps.fact, blogSteps.stage] },
+		{ id: "mismatch", title: "수치가 원장과 다르면", description: "초안에 사실 원장에 없는 수치가 있음", steps: [blogSteps.pick, blogSteps.draft, blogSteps.gate, step("ledger-block", "수치가 원장과 다르면", "pipeline-state", "원고 파이프라인", "상태 DB", "원장 대조", "초안에 사실 원장에 없는 수치가 있습니다.", "한 번 지우게 한 뒤에도 남으면 윤문으로 넘기지 않음", "blocked")] },
 	],
 };
 
 export const settleDemo: DemoData = {
-	heading: "정산 요청이 승인되고 나뉘기까지", label: "SettleTree 정산 흐름 시연", sceneLabel: "관리자 화면, Nginx, SettleTree 서버, PostgreSQL, RabbitMQ 사이의 흐름", checkLabel: "서버가 확인하는 것",
+	heading: "정산 요청이 승인되고 나뉘기까지", label: "SettleTree 정산 흐름 시연", sceneLabel: "관리자 화면, Nginx, SettleTree 서버, PostgreSQL 사이의 흐름", checkLabel: "서버가 확인하는 것",
 	nodes: [
 		{ id: "client", kind: "device", label: "관리자 화면", sub: "대리점, 지사, 본사 관리자", at: [5, 11] },
 		{ id: "proxy", kind: "gateway", label: "Nginx", sub: "HTTPS, 80 → 443", at: [5, 7.5] },
 		{ id: "app", kind: "server", label: "SettleTree 서버", sub: "Spring Security, 승인 단계 검사", at: [5, 3] },
 		{ id: "db", kind: "database", label: "PostgreSQL", sub: "조직 트리, 정산 요청", at: [11, 3] },
-		{ id: "mq", kind: "messenger", label: "RabbitMQ", sub: "정산 요청 큐", at: [9, -2] },
 	],
 	links: [
 		{ id: "client-proxy", from: "client", to: "proxy", via: [] },
 		{ id: "client-app", from: "client", to: "app", via: [] },
 		{ id: "app-db", from: "app", to: "db", via: [] },
-		{ id: "app-mq", from: "app", to: "mq", via: [[5, -2]] },
 	],
 	scenarios: [
-		{ id: "approve", title: "요청부터 최종 승인까지", description: "대리점의 정산 요청이 대리점, 지사, 본사 순서로 승인되는 과정", steps: [settleSteps.https, settleSteps.request, settleSteps.save, settleSteps.agency, settleSteps.branch, settleSteps.hq, settleSteps.split] },
+		{ id: "approve", title: "요청에서 분배 조회까지", description: "대리점의 정산 요청이 대리점, 지사, 본사 순서로 승인되고 상세 화면에서 분배 내역을 계산해 보여 주는 과정", steps: [settleSteps.https, settleSteps.request, settleSteps.save, settleSteps.agency, settleSteps.branch, settleSteps.hq, settleSteps.detail, settleSteps.split] },
 		{ id: "skip", title: "단계를 건너뛴 승인", description: "대리점 승인 전인 요청을 지사 관리자가 승인하려고 함", steps: [settleSteps.request, step("skip-block", "단계를 건너뛴 승인", "client-app", "관리자 화면", "SettleTree 서버", "2단계 승인", "대리점 승인 전인 요청을 지사 관리자가 승인하려고 합니다.", "승인 단계와 조직 레벨이 맞지 않아 거부", "blocked")] },
 		{ id: "rate", title: "상위보다 높은 수수료율", description: "상위 조직보다 높은 수수료율로 하위 조직을 추가하려고 함", steps: [settleSteps.https, step("rate-block", "상위보다 높은 수수료율", "client-app", "관리자 화면", "SettleTree 서버", "조직 추가", "상위 조직보다 높은 수수료율로 하위 조직을 추가하려고 합니다.", "하위 요율이 상위 요율보다 크면 거부", "blocked")] },
-		{ id: "queue", title: "큐로 들어온 정산 계산", description: "RabbitMQ 큐의 정산 요청을 받아 분배를 계산하는 과정", steps: [step("consume", "메시지 수신", "app-mq", "RabbitMQ", "SettleTree 서버", "정산 요청", "큐의 정산 요청을 @RabbitListener가 받습니다.", "요청 흐름과 계산을 분리", "pass", true), step("tree", "트리 조회", "app-db", "SettleTree 서버", "PostgreSQL", "fetch join", "루트와 하위 노드를 QueryDSL fetch join으로 함께 읽습니다.", "N+1 쿼리 방지"), settleSteps.split] },
 	],
 };
