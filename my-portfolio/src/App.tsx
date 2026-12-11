@@ -24,9 +24,9 @@ export default function App() {
 	const locked = intro.loading || !!route.curtain;
 	usePageEffects(route.route, locked);
 	useCinema(route.view, reduced);
-	useMagnet(route.view, reduced);
 	/* 상세 화면은 열 때마다 새로 만들어 시연이 첫 시나리오부터 다시 재생되게 한다. */
 	const detail = route.view === "detail" ? projectDetails[route.route] : undefined;
+	useMagnet(route.view, reduced, detail);
 	const curtainTarget = route.curtain?.target;
 	const curtainDetail = curtainTarget && curtainTarget !== "home" ? projectDetails[curtainTarget] : undefined;
 	return <>
