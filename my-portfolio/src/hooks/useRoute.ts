@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { routeFromHash, shouldReturnThroughHistory, viewOf, type Route } from "../lib/route.ts";
+import { scrollPage } from "./useProgress.ts";
 export type { Route, View } from "../lib/route.ts";
 
 type Curtain = { target: Route; phase: "covering" | "leaving" } | null;
@@ -14,7 +15,7 @@ function useViewRestoration(route: Route) {
 		previous.current = route;
 		const target = restore ? document.getElementById("projects") : null;
 		const top = target ? Math.max(0, target.getBoundingClientRect().top + window.scrollY - 44) : 0;
-		window.scrollTo({ top, behavior: "instant" });
+		scrollPage(top, "instant");
 	}, [route]);
 }
 

@@ -3,6 +3,7 @@ import type { ProjectDetail } from "../data/detail.ts";
 import { detailSections, homeSections, type Section } from "../data/sections.ts";
 import { CINEMA_CLOSE_SNAP, CINEMA_OPEN_SNAP, GLIDE_MS, SECTION_SNAP, glideAt, magnetTarget, sectionZones, type MagnetZone } from "../lib/magnet.ts";
 import { cinemaRange } from "./useCinema.ts";
+import { useMediaQuery } from "./useMotion.ts";
 import { BAR_OFFSET, sectionTop } from "./useProgress.ts";
 import type { View } from "./useRoute.ts";
 
@@ -18,11 +19,12 @@ function magnetZones(sections: Section[], home: boolean): MagnetZone[] {
 }
 
 /* 자석 이동. 홈과 상세 화면에서 바퀴, 손가락, 스크롤 키로 직접 움직일 때 섹션 사이는 SECTION_SNAP 만큼 지나면 나머지를 저절로 부드럽게 넘기고, 올라갈 때도 같은 비율에서 되돌아간다. 홈의 가로 틈은 CINEMA_OPEN_SNAP 에서 열고 CINEMA_CLOSE_SNAP 에서 닫는다.
- * 메뉴, 링크, 단추를 누른 뒤의 이동과 움직임 줄이기 설정에는 끼어들지 않는다. 손가락으로 움직일 때는 관성 스크롤이 멈춘 뒤에 넘긴다.
+ * 메뉴, 링크, 단추를 누른 뒤의 이동과 움직임 줄이기 설정에는 끼어들지 않는다. 손가락이 주 입력인 기기는 base.css 의 스크롤 스냅이 관성과 한 동작으로 넘기므로 여기서는 켜지 않는다. 터치 화면이 달린 PC 에서 손가락으로 움직일 때는 관성 스크롤이 멈춘 뒤에 넘긴다.
  * 넘기는 동안 사용자가 같은 방향으로 더 빨리 움직이면 막지 않고 늦을 때만 끌어 주며, 반대로 움직이면 멈춘다. 이어지는 입력이 넘기기를 끊어도 스크롤이 잠시 멈추면 한 번 더 확인해 마저 넘긴다. */
 export function useMagnet(view: View, reduced: boolean, detail?: ProjectDetail) {
+	const coarse = useMediaQuery("(pointer: coarse)");
 	useEffect(() => {
-		if (reduced) return;
+		if (reduced || coarse) return;
 		const sections = view === "detail" && detail ? detailSections(detail) : homeSections;
 		const home = sections === homeSections;
 		let input = "";
@@ -94,5 +96,5 @@ export function useMagnet(view: View, reduced: boolean, detail?: ProjectDetail) 
 			document.removeEventListener("click", stop, true);
 			window.removeEventListener("hashchange", stop);
 		};
-	}, [view, reduced, detail]);
+	}, [view, reduced, coarse, detail]);
 }

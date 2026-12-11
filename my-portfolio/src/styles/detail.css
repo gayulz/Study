@@ -50,7 +50,10 @@
 .scene-svg .packet.blocked .packet-diamond, .scene-svg .packet.blocked .packet-tail { fill: var(--danger); }
 .scene-svg .arrival-ring { fill: none; stroke: var(--accent); stroke-width: 1.25; }
 .scene-svg .packet.blocked .arrival-ring { stroke: var(--danger); }
-.demo-panel { position: relative; grid-column: 10 / 13; padding: 28px 0; }
+.demo-panel { position: relative; grid-column: 10 / 13; display: grid; align-content: start; padding: 28px 0; }
+/* 설명 상자는 모든 소개와 단계의 글을 한 자리에 겹쳐 가장 긴 글의 높이를 쓴다. 지금 단계가 아닌 글은 자리만 차지한다. */
+.demo-panel > .panel-content { grid-area: 1 / 1; min-width: 0; }
+.panel-sizer { visibility: hidden; }
 .demo-panel::before { content: ""; position: absolute; top: 0; bottom: 0; left: -12px; width: 1px; background: var(--line); }
 .panel-content { animation: panel-in .3s var(--ease-out); }
 @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -70,6 +73,10 @@
 .demo-progress { height: 2px; background: var(--line); }
 .demo-progress span { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .flow-table-wrap { margin-top: 32px; }
+/* 흐름 표는 모든 시나리오의 표를 한 자리에 겹쳐 가장 긴 표의 높이를 쓴다. 지금 시나리오가 아닌 표는 자리만 차지한다. */
+.flow-stack { display: grid; }
+.flow-stack > .flow-table-wrap { grid-area: 1 / 1; }
+.flow-sizer { visibility: hidden; }
 .flow-table-title { margin-bottom: 16px; font-size: 16px; font-weight: 600; }
 .data-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; line-height: 1.6; }
 .data-table th, .data-table td { padding: 15px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }

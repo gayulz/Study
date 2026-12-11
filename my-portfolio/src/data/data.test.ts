@@ -25,6 +25,13 @@ test("모든 시연 단계의 선과 연결 노드가 정의되어 있고 단계
 		}
 	}
 });
+test("시나리오 id 는 시연 안에서 겹치지 않는다(겹쳐 둔 흐름 표와 설명 글의 id 와 key 에 쓰인다)", () => {
+	for (const item of details) {
+		if (!item.demo) continue;
+		const ids = item.demo.scenarios.map((scenario) => scenario.id);
+		assert.equal(new Set(ids).size, ids.length, item.number);
+	}
+});
 test("회사 프로젝트는 시연을 두지 않고 개인 프로젝트는 모두 시연을 둔다", () => {
 	for (const item of details) assert.equal(!!item.demo, item.kind === "개인 프로젝트", item.number);
 });

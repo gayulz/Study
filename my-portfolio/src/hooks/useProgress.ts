@@ -43,5 +43,29 @@ export function useProgress(view: View, detail?: ProjectDetail) {
 
 export function scrollToSection(id: string, firstId: string, reduced: boolean) {
 	if (!document.getElementById(id)) return;
-	window.scrollTo({ top: sectionTop(id, firstId), behavior: reduced ? "instant" : "smooth" });
+	scrollPage(sectionTop(id, firstId), reduced ? "instant" : "smooth");
+}
+
+/* 스크롤이 이만큼 멈추면 끝난 것으로 본다. scrollend 를 쓰지 않는 것은 이 처리가 필요한 iOS 사파리의 지원이 확실하지 않아서다. */
+export const SNAP_RESTORE_MS = 200;
+let snapTimer: ReturnType<typeof setTimeout> | undefined;
+
+/* 코드로 페이지를 옮긴다. 손가락 기기는 화면 전체에 스크롤 스냅이 걸려 있는데, iOS 사파리는 스냅이 걸린 화면을 코드로 옮기면
+ * 이전 자리로 되돌린다(WebKit 245722 은 26.4 까지 재현, 300086 은 미해결). 그래서 옮기는 동안만 스냅을 끄고 스크롤이 멈추면 다시 켠다.
+ * 목적지는 모두 스냅 자리라 다시 켤 때 움직이지 않는다. */
+export function scrollPage(top: number, behavior: ScrollBehavior) {
+	if (matchMedia("(pointer: coarse)").matches) {
+		document.documentElement.style.scrollSnapType = "none";
+		window.addEventListener("scroll", restoreSnapLater, { passive: true });
+		restoreSnapLater();
+	}
+	window.scrollTo({ top, behavior });
+}
+
+function restoreSnapLater() {
+	clearTimeout(snapTimer);
+	snapTimer = setTimeout(() => {
+		window.removeEventListener("scroll", restoreSnapLater);
+		document.documentElement.style.scrollSnapType = "";
+	}, SNAP_RESTORE_MS);
 }

@@ -14,7 +14,7 @@
 	.demo-panel::before { display: none; }
 	.demo-controls { order: 2; margin-top: 0; }
 	.demo-progress { order: 5; }
-	.flow-table-wrap { order: 6; }
+	.flow-stack { order: 6; }
 	.data-table .desktop-column, .desktop-flow { display: none; }
 	.data-table th:first-child, .data-table td:first-child { width: 54px; }
 	.flow-expand { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
@@ -78,7 +78,8 @@
 	.comparison div + div { padding-left: 15px; }
 }
 @media (max-width: 640px), (max-aspect-ratio: 1/1) {
-	.intro { top: min(0px, calc(100svh - 600px)); min-height: 600px; padding-top: calc(var(--bar-h) + 36px); }
+	:root { --intro-min: 600px; }
+	.intro { padding-top: calc(var(--bar-h) + 36px); }
 	.intro-inner { grid-template-rows: auto auto 1fr auto; padding-bottom: 24px; }
 	.intro-role, .intro-copy { grid-column: 1 / -1; }
 	.intro-copy { align-self: start; padding: 28px 0 0; }
