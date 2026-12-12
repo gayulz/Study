@@ -11,7 +11,6 @@ export function useIntro(reduced: boolean) {
 	const [loading, setLoading] = useState(() => !reduced && !seenIntro());
 	const [ready, setReady] = useState(() => reduced || seenIntro());
 	const [leaving, setLeaving] = useState(false);
-	const [word, setWord] = useState("문제");
 	useLayoutEffect(() => {
 		document.body.classList.toggle("intro-ready", ready);
 		return () => document.body.classList.remove("intro-ready");
@@ -19,11 +18,12 @@ export function useIntro(reduced: boolean) {
 	useEffect(() => {
 		if (!loading) return;
 		if (reduced) { setReady(true); setLoading(false); return; }
-		const timers = ["원인", "해결", "결과", "Gayul Kim"].map((item, index) => setTimeout(() => setWord(item), (index + 1) * 170));
-		timers.push(setTimeout(() => setLeaving(true), 1100));
-		timers.push(setTimeout(() => setReady(true), 1400));
-		timers.push(setTimeout(() => { setLoading(false); saveIntro(); }, 2000));
+		const timers = [
+			setTimeout(() => setLeaving(true), 360),
+			setTimeout(() => setReady(true), 510),
+			setTimeout(() => { setLoading(false); saveIntro(); }, 970),
+		];
 		return () => timers.forEach(clearTimeout);
 	}, [loading, reduced]);
-	return { loading, leaving, word };
+	return { loading, leaving };
 }

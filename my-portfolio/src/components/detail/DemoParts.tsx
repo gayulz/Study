@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { DemoData, Scenario, Step } from "../../data/demo.ts";
 import type { DemoState } from "../../lib/demo.ts";
 import { Icon } from "../shared/Icon.tsx";
@@ -6,7 +6,17 @@ import { Icon } from "../shared/Icon.tsx";
 type SelectStep = (index: number) => void;
 
 export function StepList({ scenario, state, select }: { scenario: Scenario; state: DemoState; select: SelectStep }) {
-	return <div className="step-list" id="step-list" role="group" aria-label="단계 목록">{scenario.steps.map((step, index) => {
+	const list = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const row = list.current;
+		if (!row || row.scrollWidth <= row.clientWidth) return;
+		const button = row.children[state.stepIndex];
+		if (!button) { row.scrollLeft = 0; return; }
+		const { left, right } = button.getBoundingClientRect();
+		const bounds = row.getBoundingClientRect();
+		row.scrollLeft += Math.min(0, left - bounds.left) + Math.max(0, right - bounds.right);
+	}, [scenario.id, state.stepIndex]);
+	return <div className="step-list" ref={list} id="step-list" role="group" aria-label="단계 목록">{scenario.steps.map((step, index) => {
 		const completed = index < state.stepIndex || (index === state.stepIndex && state.progress === 1);
 		const blocked = completed && step.outcome === "blocked";
 		const active = index === state.stepIndex && !completed;

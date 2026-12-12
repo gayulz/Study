@@ -4,7 +4,7 @@ import { detailSections, homeSections, type Section } from "../data/sections.ts"
 import { CINEMA_CLOSE_SNAP, CINEMA_OPEN_SNAP, GLIDE_MS, SECTION_SNAP, glideAt, magnetTarget, sectionZones, type MagnetZone } from "../lib/magnet.ts";
 import { cinemaRange } from "./useCinema.ts";
 import { useMediaQuery } from "./useMotion.ts";
-import { BAR_OFFSET, sectionTop } from "./useProgress.ts";
+import { barHeight, sectionTop } from "./useProgress.ts";
 import type { View } from "./useRoute.ts";
 
 const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "];
@@ -15,7 +15,7 @@ function magnetZones(sections: Section[], home: boolean): MagnetZone[] {
 	const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 	const points = sections.map(({ id }) => Math.min(sectionTop(id, sections[0].id), max));
 	const cinema = home ? cinemaRange() : null;
-	return [...(cinema ? [{ start: cinema.start, end: points[1], down: CINEMA_OPEN_SNAP, up: CINEMA_CLOSE_SNAP }] : []), ...sectionZones(points, window.innerHeight - BAR_OFFSET, SECTION_SNAP)];
+	return [...(cinema ? [{ start: cinema.start, end: points[1], down: CINEMA_OPEN_SNAP, up: CINEMA_CLOSE_SNAP }] : []), ...sectionZones(points, window.innerHeight - barHeight(), SECTION_SNAP)];
 }
 
 /* 자석 이동. 홈과 상세 화면에서 바퀴, 손가락, 스크롤 키로 직접 움직일 때 섹션 사이는 SECTION_SNAP 만큼 지나면 나머지를 저절로 부드럽게 넘기고, 올라갈 때도 같은 비율에서 되돌아간다. 홈의 가로 틈은 CINEMA_OPEN_SNAP 에서 열고 CINEMA_CLOSE_SNAP 에서 닫는다.

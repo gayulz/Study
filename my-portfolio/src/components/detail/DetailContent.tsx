@@ -1,10 +1,23 @@
 import type { MouseEvent } from "react";
 import type { ProjectDetail, RecordStep } from "../../data/detail.ts";
+import { scrollToSection } from "../../hooks/useProgress.ts";
+import { ProjectArt } from "../shared/ProjectArt.tsx";
 import { Icon } from "../shared/Icon.tsx";
 
-export function DetailIntro({ detail }: { detail: ProjectDetail }) {
+export function DetailIntro({ detail, reduced }: { detail: ProjectDetail; reduced: boolean }) {
+	const next = detail.demo ? "demo" : "records";
 	return <section id="detail-intro" className="detail-hero"><div className="container">
-		<p className="detail-eyebrow">{detail.number} / {detail.kind}</p><h1>{detail.title}</h1><p className="detail-subtitle">{detail.subtitle}</p>
+		<div className="detail-cover">
+			<div>
+				<p className="detail-eyebrow">{detail.number} / {detail.kind}</p>
+				<h1>{detail.title}</h1>
+				<p className="detail-subtitle">{detail.subtitle}</p>
+				<button className="button" type="button" onClick={() => scrollToSection(next, "detail-intro", reduced)}>
+					{detail.demo ? "시연 보기" : "문제 해결 기록 보기"}<Icon name="arrow" />
+				</button>
+			</div>
+			<ProjectArt number={detail.number} />
+		</div>
 		<dl className="detail-meta">{detail.meta.map(([term, value]) => <div className="meta-item" key={term}><dt className="label">{term}</dt><dd>{value}</dd></div>)}</dl>
 		<div className="detail-overview">{detail.overview.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
 		{detail.links.length > 0 && <div className="detail-links">{detail.links.map(([label, href]) => <a className="text-link" key={href} href={href} target="_blank" rel="noopener noreferrer">{label}<Icon name="arrow" /></a>)}</div>}

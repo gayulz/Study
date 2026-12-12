@@ -64,10 +64,10 @@ export const hubDemo: DemoData = {
 		{ id: "verify-source", from: "verify", to: "source", via: [] },
 	],
 	scenarios: [
-		{ id: "memory", title: "기록에서 검색까지", description: "PC의 작업 기록이 노트가 되고 AI 도구의 검색 결과로 돌아오는 과정", steps: [hubSteps.collect, hubSteps.note, hubSteps.index, hubSteps.query, hubSteps.answer] },
-		{ id: "change", title: "AI 변경이 반영되기까지", description: "구현 AI의 변경이 기계 검증과 독립 검토를 거쳐 저장소에 반영되는 과정", steps: [hubSteps.implement, hubSteps.review, hubSteps.apply] },
-		{ id: "isolate", title: "시험이 실제 저장소를 건드리면", description: "커밋 훅이 띄운 시험 안의 git 명령이 실제 저장소 설정에 쓰려고 함", steps: [hubSteps.implement, step("isolate-block", "시험이 실제 저장소를 건드리면", "verify-source", "기계 검증", "작업 원천", "git 명령", "커밋 훅이 띄운 시험 안의 git 명령이 실제 저장소 설정에 쓰려고 합니다.", "훅과 관련 시험 실행기가 GIT_ 변수를 지우고 시험을 띄움", "blocked")] },
-		{ id: "company", title: "회사 노트 조회", description: "회사 노트가 기억 검색 도구와 검색 서버에서 각각 막히는 과정", steps: [step("company-tool", "기억 검색 도구", "search-agents", "AI 도구", "검색 엔진", "검색어", "기억 검색 도구는 검색어, 개수, 방식만 받습니다. 회사 노트를 고르는 인자는 보낼 수 없습니다.", "개인 노트 결과만 돌려줌", "pass", true), step("company-block", "검색 서버 직접 호출", "search-agents", "AI 도구", "검색 엔진", "회사 노트", "도구를 거치지 않고 검색 서버를 직접 불러 회사 노트를 요청합니다.", "기본 설정에서는 403으로 거부", "blocked", true)] },
+		{ id: "memory", title: "작업 기록 검색", description: "PC의 작업 기록이 노트가 되고 AI 도구의 검색 결과로 돌아오는 과정", steps: [hubSteps.collect, hubSteps.note, hubSteps.index, hubSteps.query, hubSteps.answer] },
+		{ id: "change", title: "코드 변경 검토", description: "구현 AI의 변경이 기계 검증과 독립 검토를 거쳐 저장소에 반영되는 과정", steps: [hubSteps.implement, hubSteps.review, hubSteps.apply] },
+		{ id: "isolate", title: "테스트 환경 분리", description: "커밋 훅이 띄운 시험 안의 git 명령이 실제 저장소 설정에 쓰려고 함", steps: [hubSteps.implement, step("isolate-block", "테스트 환경 분리", "verify-source", "기계 검증", "작업 원천", "git 명령", "커밋 훅이 띄운 시험 안의 git 명령이 실제 저장소 설정에 쓰려고 합니다.", "훅과 관련 시험 실행기가 GIT_ 변수를 지우고 시험을 띄움", "blocked")] },
+		{ id: "company", title: "회사 노트 조회 제한", description: "회사 노트가 기억 검색 도구와 검색 서버에서 각각 막히는 과정", steps: [step("company-tool", "기억 검색 도구", "search-agents", "AI 도구", "검색 엔진", "검색어", "기억 검색 도구는 검색어, 개수, 방식만 받습니다. 회사 노트를 고르는 인자는 보낼 수 없습니다.", "개인 노트 결과만 돌려줌", "pass", true), step("company-block", "검색 서버 직접 호출", "search-agents", "AI 도구", "검색 엔진", "회사 노트", "도구를 거치지 않고 검색 서버를 직접 불러 회사 노트를 요청합니다.", "기본 설정에서는 403으로 거부", "blocked", true)] },
 	],
 };
 
@@ -89,10 +89,10 @@ export const blogDemo: DemoData = {
 		{ id: "pipeline-editor", from: "pipeline", to: "editor", via: [] },
 	],
 	scenarios: [
-		{ id: "normal", title: "소재에서 임시저장까지", description: "고른 소재가 초안, 형식 게이트, 수치 대조, 윤문, 사실 확인을 거쳐 임시저장되는 과정", steps: [blogSteps.pick, blogSteps.draft, blogSteps.gate, blogSteps.ledger, blogSteps.polish, blogSteps.fact, blogSteps.stage] },
-		{ id: "fallback", title: "로컬 LLM이 실패하면", description: "로컬 윤문이 실패했을 때만 클라우드로 넘기는 과정", steps: [blogSteps.gate, step("local-fail", "로컬 윤문 실패", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "로컬 LLM 윤문이 실패하거나 빈 응답을 돌려줍니다.", "실패를 호출 기록에 남김", "blocked"), step("cloud", "클라우드로 넘김", "pipeline-cloud", "원고 파이프라인", "클라우드 LLM", "윤문", "로컬이 실패했을 때만 클라우드 LLM으로 윤문을 넘깁니다.", "클라우드도 실패하면 원고를 그대로 둠")] },
-		{ id: "resume", title: "재기동으로 멈추면", description: "멈춘 원고를 초안을 다시 쓰지 않고 게이트부터 다시 이어 가는 과정", steps: [step("stop", "작업 중단", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "윤문 중에 데몬이 재기동되어 작업이 멈춥니다.", "다음 기동 때 중단 원인을 상태 DB에 기록", "blocked"), step("read-state", "상태 읽기", "pipeline-state", "상태 DB", "원고 파이프라인", "상태", "감독기가 DB에 남은 실패 기록을 읽고 재개할 단계를 정합니다.", "프로세스 중단은 한 번만 자동 재개", "pass", true), step("continue", "이어서 윤문", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "초안을 다시 쓰지 않고 게이트를 다시 통과한 뒤 윤문을 이어 갑니다.", "처음부터 다시 만들지 않음"), blogSteps.fact, blogSteps.stage] },
-		{ id: "mismatch", title: "수치가 원장과 다르면", description: "초안에 사실 원장에 없는 수치가 있음", steps: [blogSteps.pick, blogSteps.draft, blogSteps.gate, step("ledger-block", "수치가 원장과 다르면", "pipeline-state", "원고 파이프라인", "상태 DB", "원장 대조", "초안에 사실 원장에 없는 수치가 있습니다.", "한 번 지우게 한 뒤에도 남으면 윤문으로 넘기지 않음", "blocked")] },
+		{ id: "normal", title: "원고 임시저장", description: "고른 소재가 초안, 형식 게이트, 수치 대조, 윤문, 사실 확인을 거쳐 임시저장되는 과정", steps: [blogSteps.pick, blogSteps.draft, blogSteps.gate, blogSteps.ledger, blogSteps.polish, blogSteps.fact, blogSteps.stage] },
+		{ id: "fallback", title: "로컬 모델 오류", description: "로컬 윤문이 실패했을 때만 클라우드로 넘기는 과정", steps: [blogSteps.gate, step("local-fail", "로컬 윤문 실패", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "로컬 LLM 윤문이 실패하거나 빈 응답을 돌려줍니다.", "실패를 호출 기록에 남김", "blocked"), step("cloud", "클라우드로 넘김", "pipeline-cloud", "원고 파이프라인", "클라우드 LLM", "윤문", "로컬이 실패했을 때만 클라우드 LLM으로 윤문을 넘깁니다.", "클라우드도 실패하면 원고를 그대로 둠")] },
+		{ id: "resume", title: "중단된 원고 재개", description: "멈춘 원고를 초안을 다시 쓰지 않고 게이트부터 다시 이어 가는 과정", steps: [step("stop", "작업 중단", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "윤문 중에 데몬이 재기동되어 작업이 멈춥니다.", "다음 기동 때 중단 원인을 상태 DB에 기록", "blocked"), step("read-state", "상태 읽기", "pipeline-state", "상태 DB", "원고 파이프라인", "상태", "감독기가 DB에 남은 실패 기록을 읽고 재개할 단계를 정합니다.", "프로세스 중단은 한 번만 자동 재개", "pass", true), step("continue", "이어서 윤문", "pipeline-local", "원고 파이프라인", "로컬 LLM", "윤문", "초안을 다시 쓰지 않고 게이트를 다시 통과한 뒤 윤문을 이어 갑니다.", "처음부터 다시 만들지 않음"), blogSteps.fact, blogSteps.stage] },
+		{ id: "mismatch", title: "기사와 다른 수치", description: "초안에 사실 원장에 없는 수치가 있음", steps: [blogSteps.pick, blogSteps.draft, blogSteps.gate, step("ledger-block", "기사와 다른 수치", "pipeline-state", "원고 파이프라인", "상태 DB", "원장 대조", "초안에 사실 원장에 없는 수치가 있습니다.", "한 번 지우게 한 뒤에도 남으면 윤문으로 넘기지 않음", "blocked")] },
 	],
 };
 
@@ -110,8 +110,8 @@ export const settleDemo: DemoData = {
 		{ id: "app-db", from: "app", to: "db", via: [] },
 	],
 	scenarios: [
-		{ id: "approve", title: "요청에서 분배 조회까지", description: "대리점의 정산 요청이 대리점, 지사, 본사 순서로 승인되고 상세 화면에서 분배 내역을 계산해 보여 주는 과정", steps: [settleSteps.https, settleSteps.request, settleSteps.save, settleSteps.agency, settleSteps.branch, settleSteps.hq, settleSteps.detail, settleSteps.split] },
-		{ id: "skip", title: "단계를 건너뛴 승인", description: "대리점 승인 전인 요청을 지사 관리자가 승인하려고 함", steps: [settleSteps.request, step("skip-block", "단계를 건너뛴 승인", "client-app", "관리자 화면", "SettleTree 서버", "2단계 승인", "대리점 승인 전인 요청을 지사 관리자가 승인하려고 합니다.", "승인 단계와 조직 레벨이 맞지 않아 거부", "blocked")] },
-		{ id: "rate", title: "상위보다 높은 수수료율", description: "상위 조직보다 높은 수수료율로 하위 조직을 추가하려고 함", steps: [settleSteps.https, step("rate-block", "상위보다 높은 수수료율", "client-app", "관리자 화면", "SettleTree 서버", "조직 추가", "상위 조직보다 높은 수수료율로 하위 조직을 추가하려고 합니다.", "하위 요율이 상위 요율보다 크면 거부", "blocked")] },
+		{ id: "approve", title: "정산 승인과 분배", description: "대리점의 정산 요청이 대리점, 지사, 본사 순서로 승인되고 상세 화면에서 분배 내역을 계산해 보여 주는 과정", steps: [settleSteps.https, settleSteps.request, settleSteps.save, settleSteps.agency, settleSteps.branch, settleSteps.hq, settleSteps.detail, settleSteps.split] },
+		{ id: "skip", title: "승인 순서 오류", description: "대리점 승인 전인 요청을 지사 관리자가 승인하려고 함", steps: [settleSteps.request, step("skip-block", "승인 순서 오류", "client-app", "관리자 화면", "SettleTree 서버", "2단계 승인", "대리점 승인 전인 요청을 지사 관리자가 승인하려고 합니다.", "승인 단계와 조직 레벨이 맞지 않아 거부", "blocked")] },
+		{ id: "rate", title: "상위 요율 초과", description: "상위 조직보다 높은 수수료율로 하위 조직을 추가하려고 함", steps: [settleSteps.https, step("rate-block", "상위 요율 초과", "client-app", "관리자 화면", "SettleTree 서버", "조직 추가", "상위 조직보다 높은 수수료율로 하위 조직을 추가하려고 합니다.", "하위 요율이 상위 요율보다 크면 거부", "blocked")] },
 	],
 };

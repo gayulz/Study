@@ -1,10 +1,69 @@
-export interface ProjectAction { href: string; label: string; className: string }
-export interface Project { number: string; meta: string; title: string; lead: string; problem: string; details: string[]; tags: string[]; scale: string; actions: ProjectAction[] }
+import { projectDetails } from "./detail.ts";
 
-export const projects: Project[] = [
-	{"number": "01", "meta": "회사, 2026.06 ~ 2026.08, 백엔드 1인 전담", "title": "통합 로그인 플랫폼: 비밀번호 재설정과 로그인 2차 인증(2FA) 신규 개발", "lead": "그룹 임직원이 쓰는 통합 로그인 및 본인확인 플랫폼에 관계사 비밀번호 재설정 전체 흐름과 로그인 2차 인증을 새로 만들었습니다.", "problem": "화면을 건너뛴 API 직접 호출과 OTP 무차별 대입을 서버에서 막기", "details": ["인증 통과 여부를 서버 세션에만 기록하는 인증 게이트를 설계했습니다.", "발송 5분 내 5회 제한과 검증 5회 오입력 만료의 이중 제한을 두었습니다.", "앱, 웹뷰, 브라우저 3개 진입 채널을 단일 서버 흐름으로 통합했습니다."], "tags": ["Java 17", "Spring Boot 3.3.2", "Spring Security", "JPA", "MyBatis", "MariaDB", "JUnit 5", "Mockito", "Gradle(멀티모듈)"], "scale": "", "actions": [{"href": "#/project/login-2fa", "label": "상세 보기", "className": "button"}]},
-	{"number": "02", "meta": "회사, 2025.11 ~ 2026.05 (약 7개월), 1명", "title": "사내 모바일 앱스토어 Spring Boot 3.x 전환: 단독 마이그레이션과 전수 정합성 검증", "lead": "Java 1.7과 구형 Spring Framework로 된 10년 된 레거시 백엔드를 Java 17, Spring Boot 3.3.2로 전환하고 2026.05 운영 배포했습니다.", "problem": "레거시와 새 코드의 동작이 같은지 엔드포인트 361개 전수로 확인하기", "details": ["인프라, 보안 및 인증, 비즈니스 로직, 뷰 순으로 한 계층씩 전환했습니다.", "레거시 엔드포인트 361개를 신규 108개 기준으로 전수 대조했습니다. (완전일치 85, 부분일치 104, 폐기 172, 신규 27)", "호환성 이슈 53건을 전량 해결했습니다."], "tags": ["Java 17", "Spring Boot 3.3.2", "Spring Security 6.x", "MyBatis", "JPA/Hibernate", "MariaDB", "Gradle 8.8"], "scale": "", "actions": []},
-	{"number": "03", "meta": "개인, 2026.10 ~ 운영 중", "title": "ai-hub: PC 작업 기록 수집과 AI 공유 검색", "lead": "PC의 AI 대화 기록과 등록한 작업 저장소의 커밋을 매시 수집해 기록합니다. 여러 AI 도구가 같은 기억을 검색해 쓰도록 만든 개인 기억 시스템입니다.", "problem": "AI가 만든 결과를 어디까지 믿을지 정하기", "details": ["구현 AI와 독립 검토 AI를 분리했습니다. 기계 검증과 독립 검토를 모두 통과한 변경만 반영합니다.", "검색 엔진은 Java, Spring Boot, Lucene으로 만들었습니다. BM25 순위와 로컬 임베딩 의미 검색 순위를 RRF로 섞습니다.", "시험이 실제 저장소 설정을 덮어쓴 사고 뒤, git 훅과 관련 시험 실행기가 GIT_ 환경 변수를 지우고 시험을 띄우도록 고쳤습니다."], "tags": ["Python(표준 라이브러리)", "Java 21", "Spring Boot", "Lucene(Nori 한국어 분석기)", "SQLite", "Ollama(로컬 임베딩 bge-m3)", "launchd"], "scale": "2026.10.22 시작, 커밋 900여 개, 자동 시험 4,400여 개", "actions": [{"href": "#/project/ai-hub", "label": "상세와 시연 보기", "className": "button"}]},
-	{"number": "04", "meta": "개인, 2026.09 ~ 운영 중", "title": "블로그 운영 자동화: 소재 발굴부터 초안, 검증, 임시저장까지", "lead": "뉴스 소재 발굴부터 초안, 형식 게이트, 윤문, 사실 확인, 임시저장까지 이어지는 원고 파이프라인입니다. 네이버 글은 임시저장까지만 하고 공개 발행 버튼은 사람이 누릅니다.", "problem": "재기동과 시간 초과로 멈춘 원고를 다시 이어 가게 하기", "details": ["원고 파이프라인을 상태 기계(DB 상태 전이)로 설계했습니다.", "윤문과 댓글 답글은 로컬 LLM을 먼저 씁니다. 로컬이 실패할 때만 클라우드 LLM으로 넘깁니다.", "실패 원인 기록과 재개 경로를 정비했습니다."], "tags": ["Python", "SQLite", "브라우저 자동화", "Ollama(로컬 LLM gemma4)", "클라우드 LLM"], "scale": "2026.09.01 시작, 커밋 880여 개, 자동 시험 4,400여 개", "actions": [{"href": "#/project/blog-automation", "label": "상세와 시연 보기", "className": "button"}]},
-	{"number": "05", "meta": "개인, 2026.02 ~ 2026.05", "title": "SettleTree: 계층형 정산 시스템", "lead": "계층형 정산 시스템입니다. GitHub Actions로 Oracle Cloud 서버에 배포하도록 구성했습니다.", "problem": "", "details": [], "tags": ["Spring Boot 3.3.2", "QueryDSL", "Spring Security"], "scale": "", "actions": [{"href": "#/project/settletree", "label": "상세와 시연 보기", "className": "button"}, {"href": "https://github.com/gayulz/multi-level-fee", "label": "GitHub 저장소", "className": "text-link"}]},
-];
+export const projects = [
+	{
+		slug: "login-2fa",
+		meta: "회사 / 2026.06 ~ 2026.08 / 백엔드 전담",
+		problem: "앱에서 시작한 인증을 어디에서 마칠까?",
+		lead: "관계사 임직원의 비밀번호 재설정 기능을 만들었습니다. 전 관계사의 브라우저와 웹뷰 로그인에는 2차 인증을 추가했습니다.",
+		details: [
+			"모바일 앱팀과 연동 문서를 다섯 차례 고쳐 복귀 방식을 정했습니다.",
+			"단위 테스트 158개를 추가했습니다. 인증 시스템이 응답하지 않을 때도 확인했습니다.",
+			"8월 20일 상용 배포 후 당일 발견한 문제 3건을 수정했습니다.",
+		],
+		tags: ["Java 17", "Spring Boot", "Spring Security", "JUnit 5", "Mockito"],
+	},
+	{
+		slug: "appstore-migration",
+		meta: "회사 / 2025.11 ~ 2026.05 / 백엔드 전담",
+		problem: "10년 된 서비스를 옮기며 없앤 기능까지 기록한 이유",
+		lead: "Java 1.7로 만든 사내 앱스토어를 Java 17과 Spring Boot 3.3.2로 전환했습니다. 기존 엔드포인트 361개의 처리 결과를 한 줄씩 기록했습니다.",
+		details: [
+			"동작이 일부만 일치한 104개는 두 버전의 코드를 대조했습니다.",
+			"가입 인증번호 확인 절차가 빠진 것을 찾아 배포 전에 고쳤습니다.",
+			"호환성 문제 53건을 해결하고 2026년 5월 운영 환경에 배포했습니다.",
+		],
+		tags: ["Java 17", "Spring Boot", "MyBatis", "JPA", "MariaDB"],
+	},
+	{
+		slug: "ai-hub",
+		meta: "개인 / 2026.10 ~ 운영 중",
+		problem: "여러 AI 도구에서 같은 작업 기록 찾기",
+		lead: "PC에 남은 AI 대화와 등록한 저장소의 커밋을 한 시간마다 노트로 정리합니다. 어떤 도구를 열어도 같은 기록을 검색할 수 있도록 만들었습니다.",
+		details: [
+			"한국어 키워드 검색과 의미 검색 결과의 순위를 결합합니다.",
+			"임베딩은 PC 안에서 bge-m3 모델로 계산합니다.",
+			"코드를 작성하는 AI와 변경 내용을 검토하는 AI를 분리했습니다.",
+		],
+		tags: ["Java 21", "Lucene", "Python", "SQLite", "Ollama", "MCP"],
+	},
+	{
+		slug: "blog-automation",
+		meta: "개인 / 2026.09 ~ 운영 중",
+		problem: "검수 중에 멈춘 원고는 형식 검사부터",
+		lead: "소재를 고른 뒤 초안을 쓰고 사실을 확인해 편집기에 저장합니다. 원고마다 어떤 단계를 마쳤는지 SQLite에 기록합니다.",
+		details: [
+			"문장을 다듬거나 검수하다 멈추면 기존 초안을 다시 사용합니다.",
+			"저장 결과가 불분명하면 자동 재시도를 멈춥니다.",
+			"네이버 글은 사람이 발행합니다. 티스토리는 승인한 글만 자동 게시합니다.",
+		],
+		tags: ["Python", "SQLite", "Ollama", "브라우저 자동화"],
+	},
+	{
+		slug: "settletree",
+		meta: "개인 / 2026.02 ~ 2026.05",
+		problem: "수수료를 나누고 남은 1원은 누구 몫일까?",
+		lead: "본사, 지사, 대리점이 있는 조직에서 정산을 요청하고 승인하는 웹 서비스입니다. 승인 순서와 분배 금액을 계산하는 시점을 구분했습니다.",
+		details: [
+			"대리점부터 지사와 본사 순서로 정산을 승인합니다.",
+			"상세 화면을 열 때 조직별 요율에 따라 수수료를 계산합니다.",
+			"원 단위로 나누고 남은 금액은 본사 몫에 더합니다.",
+		],
+		tags: ["Spring Boot", "JPA", "QueryDSL", "PostgreSQL", "Docker"],
+	},
+].map((project) => {
+	const { number, title, subtitle, demo, links } = projectDetails[project.slug];
+	return { ...project, number, title, subtitle, hasDemo: !!demo, links };
+});
+
+export type Project = typeof projects[number];

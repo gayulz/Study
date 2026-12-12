@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { DemoData } from "../data/demo.ts";
 import { advance, autoAdvance, isFinished, reset, stepTo, type DemoState } from "../lib/demo.ts";
 
-/* 시연 재생. 상세 화면이 열릴 때마다 새로 만들어져 첫 시나리오부터 자동 재생을 준비한다. 화면에 30% 이상 보이면 재생하고, 시나리오가 끝나면 잠시 멈췄다가 다음 시나리오로 넘어가 계속 돈다. 화면 밖이나 숨은 탭에서는 멈췄다가 돌아오면 이어서 재생한다. 사용자가 멈추거나 단계를 고르면 자동 재생을 끈다. 움직임 줄이기 설정이면 저절로 재생하지 않는다. */
+/* 시연 재생. 상세 화면이 열릴 때마다 새로 만들어져 첫 시나리오부터 자동 재생을 준비한다. 시연 그림이 30% 이상 보이면 재생하고, 시나리오가 끝나면 잠시 멈췄다가 다음 시나리오로 넘어가 계속 돈다. 화면 밖이나 숨은 탭에서는 멈췄다가 돌아오면 이어서 재생한다. 사용자가 멈추거나 단계를 고르면 자동 재생을 끈다. 움직임 줄이기 설정이면 저절로 재생하지 않는다. */
 export function useDemo(demo: DemoData, reduced: boolean) {
 	const [state, setState] = useState<DemoState>(() => ({ scenarioId: demo.scenarios[0].id, stepIndex: -1, progress: 0, playing: false, speed: 1, auto: !reduced, hold: 0 }));
 	const [inView, setInView] = useState(false);
 	const [tabHidden, setTabHidden] = useState(() => document.hidden);
-	const playerRef = useRef<HTMLDivElement>(null);
+	const stageRef = useRef<HTMLDivElement>(null);
 	const stepCount = (id: string) => demo.scenarios.find((item) => item.id === id)?.steps.length ?? 0;
 	const scenario = demo.scenarios.find((item) => item.id === state.scenarioId) ?? demo.scenarios[0];
 	const shown = inView && !tabHidden;
@@ -26,10 +26,10 @@ export function useDemo(demo: DemoData, reduced: boolean) {
 		return () => cancelAnimationFrame(frame);
 	}, [running, demo]);
 	useEffect(() => {
-		const player = playerRef.current;
-		if (!player) return;
+		const stage = stageRef.current;
+		if (!stage) return;
 		const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= .3), { threshold: [0, .3] });
-		observer.observe(player);
+		observer.observe(stage);
 		const onVisibility = () => setTabHidden(document.hidden);
 		document.addEventListener("visibilitychange", onVisibility);
 		return () => { observer.disconnect(); document.removeEventListener("visibilitychange", onVisibility); };
@@ -48,7 +48,7 @@ export function useDemo(demo: DemoData, reduced: boolean) {
 		return { ...restarted, playing: true, auto: !reduced };
 	});
 	return {
-		state, scenario, playerRef, toggle,
+		state, scenario, stageRef, toggle,
 		select: (index: number) => setState((current) => ({ ...stepTo(current, index, stepCount(current.scenarioId)), auto: false })),
 		chooseScenario: (id: string) => setState((current) => ({ ...reset({ ...current, scenarioId: id }), auto: !reduced, playing: !reduced && shown })),
 		reset: () => setState((current) => ({ ...reset(current), auto: false })),

@@ -31,13 +31,13 @@ export default function App() {
 	const curtainDetail = curtainTarget && curtainTarget !== "home" ? projectDetails[curtainTarget] : undefined;
 	return <>
 		<IconSymbols />
-		<div id="loading" className={`loading${intro.leaving ? " leaving" : ""}`} hidden={!intro.loading} aria-hidden="true"><div className="loading-word"><span id="loading-word">{intro.word}</span></div></div>
+		<div id="loading" className={`loading${intro.leaving ? " leaving" : ""}`} hidden={!intro.loading} aria-hidden="true"><div className="loading-word">Gayul <i>Kim</i></div></div>
 		<div id="curtain" className={`curtain${route.curtain ? ` ${route.curtain.phase}` : ""}`} aria-hidden="true"><div className="curtain-label"><span className="number" id="curtain-number" hidden={!curtainDetail}>{curtainDetail?.number}</span><span className="curtain-title" id="curtain-title">{curtainDetail ? curtainDetail.title : "Projects"}</span></div></div>
 		<div id="interaction-shield" className="interaction-shield" hidden={!locked} aria-hidden="true" />
 		<Topbar view={route.view} detail={detail} reduced={reduced} locked={locked} onHome={route.home} />
-		<main id="home-view" hidden={route.view !== "home"} inert={locked}><Intro /><div className="cinema" id="cinema"><About /><div className="cinema-runway" aria-hidden="true" /><div className="snap-mark snap-intro" aria-hidden="true" /><div className="snap-mark snap-about" aria-hidden="true" /></div><Skills /><Projects onDetail={route.detail} /><Experience /><Education /><Github /><Contact /></main>
+		<main id="home-view" hidden={route.view !== "home"} inert={locked}><Intro reduced={reduced} /><div className="cinema" id="cinema"><About /><div className="cinema-runway" aria-hidden="true" /><div className="snap-mark snap-intro" aria-hidden="true" /><div className="snap-mark snap-about" aria-hidden="true" /></div><Skills /><Projects onDetail={route.detail} /><Experience /><Education /><Github /><Contact /></main>
 		<footer className="site-footer" id="home-footer" hidden={route.view !== "home"} inert={locked}><div className="container">© 2026 Gayul Kim</div></footer>
-		{detail && <main id="detail-view" key={route.route} inert={locked}><DetailIntro detail={detail} />{detail.demo && <Demo demo={detail.demo} reduced={reduced} />}<Records detail={detail} /><Results detail={detail} onHome={route.homeLink} /></main>}
+		{detail && <main id="detail-view" key={route.route} inert={locked}><DetailIntro detail={detail} reduced={reduced} />{detail.demo && <Demo demo={detail.demo} reduced={reduced} />}<Records detail={detail} /><Results detail={detail} onHome={route.homeLink} /></main>}
 		{detail && <footer className="site-footer" id="detail-footer" inert={locked}><div className="container">© 2026 Gayul Kim</div></footer>}
 	</>;
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { routeFromHash, shouldReturnThroughHistory, viewOf } from "./route.ts";
 
 test("프로젝트 해시는 각 프로젝트 상세로 연결된다", () => {
-	for (const slug of ["login-2fa", "ai-hub", "blog-automation", "settletree"]) {
+	for (const slug of ["login-2fa", "appstore-migration", "ai-hub", "blog-automation", "settletree"]) {
 		assert.equal(routeFromHash(`#/project/${slug}`), slug);
 		assert.equal(viewOf(slug), "detail");
 	}

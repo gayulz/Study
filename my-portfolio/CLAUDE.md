@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-유우리(gayul.kim)의 개인 포트폴리오 사이트입니다. 홈과 프로젝트 상세 화면 4개(01 통합 로그인, 03 ai-hub, 04 블로그 운영 자동화, 05 SettleTree)를 제공합니다. 회사 프로젝트(01)에는 보안상 재생 시연을 두지 않고, 개인 프로젝트 상세는 열리면 시연을 자동 재생합니다.
+유우리(gayul.kim)의 개인 포트폴리오 사이트입니다. 홈과 프로젝트 상세 화면 5개(01 통합 로그인, 02 사내 모바일 앱스토어, 03 ai-hub, 04 블로그 운영 자동화, 05 SettleTree)를 제공합니다. 회사 프로젝트 두 건에는 시연이 없습니다. 개인 프로젝트는 화면에 시연 그림이 보일 때 자동 재생합니다. 움직임 줄이기 설정을 켜면 직접 재생할 수 있습니다.
 
 ## 기술 스택
 
@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **스타일링**: 목업 디자인 토큰과 일반 CSS
 - **애니메이션**: CSS와 브라우저 애니메이션 프레임
 - **글꼴**: Pretendard CDN
-- **배포**: Vercel (예정)
+- **배포**: Vercel
 
 ## 주요 명령어
 

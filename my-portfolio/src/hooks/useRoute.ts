@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { routeFromHash, shouldReturnThroughHistory, viewOf, type Route } from "../lib/route.ts";
-import { scrollPage } from "./useProgress.ts";
+import { scrollPage, sectionTop } from "./useProgress.ts";
 export type { Route, View } from "../lib/route.ts";
 
 type Curtain = { target: Route; phase: "covering" | "leaving" } | null;
@@ -13,9 +13,7 @@ function useViewRestoration(route: Route) {
 		if (previous.current === route) return;
 		const restore = previous.current !== null && previous.current !== "home" && route === "home";
 		previous.current = route;
-		const target = restore ? document.getElementById("projects") : null;
-		const top = target ? Math.max(0, target.getBoundingClientRect().top + window.scrollY - 44) : 0;
-		scrollPage(top, "instant");
+		scrollPage(restore ? sectionTop("projects", "intro") : 0, "instant");
 	}, [route]);
 }
 
@@ -34,8 +32,8 @@ export function useRoute(reduced: boolean) {
 		const apply = () => { routeRef.current = next; setRoute(next); };
 		if (reduced) { apply(); return; }
 		transitioning.current = true; setCurtain({ target: next, phase: "covering" });
-		timers.current.push(setTimeout(apply, 620));
-		timers.current.push(setTimeout(() => setCurtain({ target: next, phase: "leaving" }), 740));
+		timers.current.push(setTimeout(apply, 460));
+		timers.current.push(setTimeout(() => setCurtain({ target: next, phase: "leaving" }), 550));
 		timers.current.push(setTimeout(() => {
 			/* 기다리던 전환이 있으면 막을 먼저 아래 자리로 돌려놓고 다시 그려야 새 막이 위가 아니라 아래에서 올라온다. 다음 전환도 같은 작업 안에서 그려 그 사이에 잠금이 풀린 화면이 한 프레임도 보이지 않게 한다. */
 			flushSync(() => setCurtain(null));
@@ -45,7 +43,7 @@ export function useRoute(reduced: boolean) {
 				void document.getElementById("curtain")?.offsetWidth;
 				flushSync(() => beginRef.current(requested));
 			}
-		}, 1540));
+		}, 1150));
 	}, [reduced]);
 	beginRef.current = begin;
 	useEffect(() => {
