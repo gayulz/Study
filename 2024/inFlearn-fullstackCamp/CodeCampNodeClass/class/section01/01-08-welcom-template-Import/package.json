@@ -1,7 +1,0 @@
-{
-  "name": "01-08-welcom-template-Import",
-  "version": "1.0.0",
-  "main": "index.js",
-  "license": "MIT",
-  "type" : "module"
-}
