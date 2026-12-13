@@ -10,7 +10,7 @@ import type { View } from "./useRoute.ts";
 const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "];
 const MODIFIER_KEYS = ["Shift", "Control", "Alt", "Meta"];
 
-/* 자석 구간. 섹션 사이마다 한 구간이고, 홈의 첫 구간(첫 화면에서 About 까지)은 가로 틈 비율을 쓴다. 앞에 둔 가로 틈 구간이 먼저 골라진다. 맨 아래보다 깊은 자리는 맨 아래로 줄인다. */
+/* 자석 구간. 섹션 사이마다 한 구간이고, 홈의 첫 구간(첫 화면에서 회사 경력까지)은 가로 틈 비율을 쓴다. 앞에 둔 가로 틈 구간이 먼저 골라진다. 맨 아래보다 깊은 자리는 맨 아래로 줄인다. */
 function magnetZones(sections: Section[], home: boolean): MagnetZone[] {
 	const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 	const points = sections.map(({ id }) => Math.min(sectionTop(id, sections[0].id), max));

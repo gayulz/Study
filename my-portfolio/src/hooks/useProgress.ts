@@ -9,10 +9,10 @@ import type { View } from "./useRoute.ts";
 /* 상단 막대 높이. 섹션은 이 아래에 맞춘다. */
 export const barHeight = () => document.querySelector<HTMLElement>("header.topbar")!.offsetHeight;
 
-/* 섹션으로 갈 때의 스크롤 위치. 첫 섹션은 0, 가로 틈 연출 중의 About 은 틈이 다 열린 지점, 나머지는 상단 막대 아래다. */
+/* 섹션으로 갈 때의 스크롤 위치. 첫 섹션은 0, 가로 틈 연출 중의 경력은 틈이 다 열린 지점, 나머지는 상단 막대 아래다. */
 export function sectionTop(id: string, firstId: string): number {
 	if (id === firstId) return 0;
-	const end = id === "about" ? cinemaRange()?.end : undefined;
+	const end = id === "experience" ? cinemaRange()?.end : undefined;
 	if (end !== undefined) return end;
 	return Math.max(0, (document.getElementById(id)?.getBoundingClientRect().top ?? 0) + window.scrollY - barHeight());
 }

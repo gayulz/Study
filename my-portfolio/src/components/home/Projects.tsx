@@ -44,7 +44,7 @@ export function Projects({ onDetail }: { onDetail: (event: MouseEvent<HTMLAnchor
 		});
 	};
 	return <section id="projects" className="section paper"><div className="container" style={{ gridTemplateRows: `auto repeat(${projects.length}, auto)` }}>
-		<SectionHead number="03" label="Projects">프로젝트</SectionHead>
+		<SectionHead number="02" label="Projects">프로젝트</SectionHead>
 		<div id="project-list">{projects.map((project) => {
 			const open = active === project.number;
 			return <article key={project.number} className={`project-row${open ? " open" : ""}`}>

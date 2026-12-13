@@ -30,7 +30,7 @@ export const skills = [
 	{"title": "Testing", "pills": ["JUnit 5", "Mockito"]},
 	{"title": "Database / ORM", "pills": ["MariaDB", "MySQL", "MyBatis", "JPA / Hibernate"]},
 	{"title": "Infra / Build / VCS", "pills": ["Linux", "Apache Tomcat", "Gradle", "Maven", "Git", "GitLab"]},
-	{"title": "개인 프로젝트", "pills": ["Python", "Java 21", "Lucene (Nori)", "SQLite", "Ollama"]},
+	{"title": "개인 프로젝트", "pills": ["Python", "FastAPI", "Cloud Run", "Java 21", "Lucene (Nori)", "SQLite", "Ollama"]},
 ];
 
 export const marquee = [

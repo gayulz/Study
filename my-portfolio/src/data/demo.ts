@@ -15,6 +15,51 @@ export interface DemoData {
 
 const step = (id: string, title: string, link: string, from: string, to: string, packet: string, desc: string, check: string, outcome: Step["outcome"] = "pass", reverse = false): Step => ({ id, title, link, from, to, packet, desc, check, outcome, reverse });
 
+const golfSteps = {
+	query: step("query", "날짜와 지역 선택", "input-api", "검색 화면", "검색 API", "조건", "라운드 날짜와 지역을 선택합니다. 서버는 조회할 수 있는 날짜와 지역인지 확인합니다.", "날짜 범위와 지역 코드 확인"),
+	fetch: step("fetch", "예약 사이트 조회", "api-sites", "검색 API", "예약 사이트", "조회", "선택한 지역을 각 사이트에서 쓰는 코드로 바꿔 동시에 조회합니다.", "사이트마다 최대 8초 대기"),
+	map: step("map", "형식 통일", "sites-check", "예약 사이트", "공통 검증", "요금", "사이트마다 다른 시간과 금액 표기를 맞춥니다. 예를 들어 0740과 07:40은 같은 출발 시각입니다.", "시각은 시와 분, 금액은 원 단위로 변환"),
+	prices: step("prices", "같은 시간의 두 요금", "check-merge", "공통 검증", "결과 정렬", "두 요금", "예시로 같은 골프장의 오전 7시 40분 요금이 한 곳은 89,000원이고 다른 곳은 85,000원입니다.", "출발 시각이 같아도 두 사이트의 요금을 모두 유지"),
+	show: step("show", "가격 비교", "merge-view", "결과 정렬", "비교 화면", "가격순", "85,000원부터 두 가격을 보여 줍니다. 원하는 항목을 누르면 해당 예약 사이트로 이동합니다.", "가격별로 원래 사이트 링크 유지"),
+};
+
+export const golfDemo: DemoData = {
+	heading: "여섯 곳의 요금을 한 화면에 모으기", label: "골캐너의 검색 처리 예시", sceneLabel: "검색 조건을 받은 API가 여러 예약 사이트를 조회하고 검증한 결과를 가격순으로 보여 주는 흐름", checkLabel: "처리 기준",
+	nodes: [
+		{ id: "input", kind: "device", label: "검색 화면", sub: "라운드 날짜와 지역", at: [0, 0] },
+		{ id: "api", kind: "server", label: "검색 API", sub: "FastAPI, 비동기 조회", at: [5, 0] },
+		{ id: "sites", kind: "gateway", label: "예약 사이트", sub: "사이트별 응답", at: [10, 0] },
+		{ id: "check", kind: "server", label: "공통 검증", sub: "시간과 요금", at: [10, 7] },
+		{ id: "merge", kind: "server", label: "결과 정렬", sub: "가격순, 시간순", at: [5, 7] },
+		{ id: "view", kind: "device", label: "비교 화면", sub: "가격과 조회 상태", at: [0, 7] },
+	],
+	links: [
+		{ id: "input-api", from: "input", to: "api", via: [] },
+		{ id: "api-sites", from: "api", to: "sites", via: [] },
+		{ id: "sites-check", from: "sites", to: "check", via: [] },
+		{ id: "check-merge", from: "check", to: "merge", via: [] },
+		{ id: "merge-view", from: "merge", to: "view", via: [] },
+		{ id: "api-merge", from: "api", to: "merge", via: [] },
+	],
+	scenarios: [
+		{ id: "compare", title: "같은 시간, 다른 요금", description: "같은 골프장의 같은 시각에 두 사이트가 다른 가격을 보낸 예시입니다.", steps: [
+			golfSteps.query, golfSteps.fetch, golfSteps.map, golfSteps.prices, golfSteps.show,
+		] },
+		{ id: "unpriced", title: "0원으로 온 요금", description: "한 응답에 미공개 요금과 정상 요금이 섞여 있는 예시입니다.", steps: [
+			golfSteps.query, golfSteps.fetch,
+			step("zero", "미공개 요금 제외", "sites-check", "예약 사이트", "공통 검증", "0원", "요금을 공개하지 않은 항목에 0원이 들어왔습니다. 이 항목을 가격 비교에서 뺍니다.", "부킹 요금은 0원보다 커야 함", "blocked"),
+			step("keep", "정상 요금 유지", "check-merge", "공통 검증", "결과 정렬", "정상가", "같은 응답에서 요금이 확인된 다른 티타임은 그대로 정렬합니다.", "개별 항목 단위로 검증"),
+			step("visible", "최저가 표시", "merge-view", "결과 정렬", "비교 화면", "최저가", "실제로 요금이 나온 항목 중 가장 낮은 금액을 보여 줍니다.", "미공개 요금은 최저가 계산에서 제외"),
+		] },
+		{ id: "timeout", title: "일부 사이트 시간 초과", description: "세 곳에서 각각 12건, 0건, 시간 초과가 발생하도록 구성한 테스트 예시입니다.", steps: [
+			golfSteps.query, golfSteps.fetch,
+			step("late", "한 곳의 시간 초과", "api-sites", "예약 사이트", "검색 API", "시간 초과", "세 곳 중 한 곳에서 제한 시간 안에 응답이 오지 않습니다. 해당 사이트의 조회만 중단합니다.", "시간 초과와 정상 응답 0건을 따로 기록", "blocked", true),
+			step("partial", "정상 응답 반영", "api-merge", "검색 API", "결과 정렬", "12건", "한 곳은 12건을 보냈고 다른 한 곳에는 조건에 맞는 티타임이 없습니다. 정상 요금 12건을 정렬합니다.", "성공한 사이트의 결과 유지"),
+			step("status", "사이트별 상태 표시", "merge-view", "결과 정렬", "비교 화면", "상태", "티타임 목록과 함께 각 사이트에 12건, 0건, 조회 실패를 표시합니다.", "조회에 실패하면 다시 시도 버튼 표시"),
+		] },
+	],
+};
+
 const hubSteps = {
 	collect: step("collect", "매시 수집", "source-collector", "작업 원천", "수집기", "수집", "AI 대화 원문과 등록한 저장소의 커밋을 매시 훑습니다.", "원천은 읽기만 하고 고치지 않음"),
 	note: step("note", "노트 기록", "collector-vault", "수집기", "노트 볼트", "노트", "1차로 정리한 기록을 정해진 위치의 노트로 남깁니다.", "정해진 위치에만 씀"),
@@ -46,7 +91,7 @@ const settleSteps = {
 };
 
 export const hubDemo: DemoData = {
-	heading: "작업 기록이 AI의 기억이 되기까지", label: "ai-hub 흐름 시연", sceneLabel: "작업 원천, 수집기, 노트 볼트, 검색 엔진, AI 도구, 기계 검증 사이의 흐름", checkLabel: "확인하는 것",
+	heading: "작업 기록이 AI의 기억이 되기까지", label: "AI-HUB 흐름 시연", sceneLabel: "작업 원천, 수집기, 노트 볼트, 검색 엔진, AI 도구, 기계 검증 사이의 흐름", checkLabel: "확인하는 것",
 	nodes: [
 		{ id: "source", kind: "device", label: "작업 원천", sub: "AI 대화 기록, 작업 폴더", at: [0, 0] },
 		{ id: "collector", kind: "server", label: "수집기", sub: "매시 실행, 원천은 읽기만", at: [5, 0] },

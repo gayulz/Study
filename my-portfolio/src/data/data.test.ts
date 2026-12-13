@@ -35,6 +35,15 @@ test("시나리오 id 는 시연 안에서 겹치지 않는다(겹쳐 둔 흐름
 test("회사 프로젝트는 시연을 두지 않고 개인 프로젝트는 모두 시연을 둔다", () => {
 	for (const item of details) assert.equal(!!item.demo, item.kind === "개인 프로젝트", item.number);
 });
+test("홈은 회사 경력을 먼저 보여 주고 회사 프로젝트 뒤에 운영 중인 개인 서비스를 배치한다", () => {
+	assert.equal(homeSections[1].id, "experience");
+	const personal = projectData.projects.filter(({ slug }) => detail.projectDetails[slug].kind === "개인 프로젝트");
+	const company = projectData.projects.filter(({ slug }) => detail.projectDetails[slug].kind === "회사 프로젝트");
+	assert.ok(company.length > 0);
+	assert.deepEqual(projectData.projects, [...company, ...personal]);
+	assert.deepEqual(personal.slice(0, 3).map(({ slug }) => slug), ["golcanner", "ai-hub", "blog-automation"]);
+	assert.ok(personal[0].links.some(([, url]) => url === "https://gol-scanner.store/"));
+});
 test("모든 프로젝트는 목록과 상세에서 한 번씩 보이고 같은 번호를 쓴다", () => {
 	assert.deepEqual(projectData.projects.map(({ slug }) => slug).sort(), Object.keys(detail.projectDetails).sort());
 	for (const [i, project] of projectData.projects.entries()) {
@@ -69,8 +78,20 @@ test("화면 데이터에 금지된 문장 부호가 없다", () => {
 
 test("프로젝트 시연은 상세에서만 쓰고 모든 시나리오에 단계가 있다", () => {
 	const scenarios = details.flatMap((item) => item.demo?.scenarios ?? []);
-	assert.equal(scenarios.length, 11);
+	assert.ok(details.every(({ demo }) => !demo || demo.scenarios.length > 0));
+	assert.equal(scenarios.length, 14);
 	assert.ok(scenarios.every(({ steps }) => steps.length > 0));
+});
+test("골캐너는 미공개 요금이나 지연된 응답을 제외한 뒤에도 비교 결과를 보여 준다", () => {
+	const examples = detail.projectDetails.golcanner.demo!.scenarios;
+	assert.deepEqual(examples.map(({ id }) => id), ["compare", "unpriced", "timeout"]);
+	for (const id of ["unpriced", "timeout"]) {
+		const steps = examples.find((example) => example.id === id)!.steps;
+		const excluded = steps.findIndex(({ outcome }) => outcome === "blocked");
+		assert.ok(excluded >= 0 && excluded < steps.length - 1);
+		assert.equal(steps.at(-1)?.outcome, "pass");
+		assert.equal(steps.at(-1)?.to, "비교 화면");
+	}
 });
 test("공유 이미지와 아이콘은 배포 폴더에 있고 예전 템플릿 설명은 남지 않는다", () => {
 	const page = readFileSync(new URL("../../index.html", import.meta.url), "utf8");

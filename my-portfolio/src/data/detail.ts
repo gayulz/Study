@@ -1,4 +1,4 @@
-import { blogDemo, hubDemo, settleDemo, type DemoData } from "./demo.ts";
+import { blogDemo, golfDemo, hubDemo, settleDemo, type DemoData } from "./demo.ts";
 
 export interface RecordStep { label?: string; text: string; comparison?: [string, string, string] }
 export interface ProjectRecord { title: string; steps: RecordStep[] }
@@ -86,8 +86,43 @@ export const projectDetails: Record<string, ProjectDetail> = {
 			"10개 영역을 수동 점검한 뒤 2026년 5월 운영 환경에 배포했습니다.",
 		],
 	},
+	golcanner: {
+		number: "03", kind: "개인 프로젝트", title: "골캐너", subtitle: "골프 예약 사이트 6곳의 티타임과 그린피 비교",
+		meta: [
+			["Period", "2026.11 ~ 운영 중"], ["Team", "개인 프로젝트"],
+			["Role", "검색 API 설계, 웹 화면 구현, 배포 및 운영"], ["Technology", "Python, FastAPI, asyncio, Pydantic, JavaScript, Google Cloud Run"],
+		],
+		overview: [
+			"같은 골프장의 같은 출발 시간도 예약 사이트마다 요금이 다릅니다. 날짜와 지역을 고르면 사이트 6곳의 예약 가능 시간과 1인 요금을 한 화면에서 비교할 수 있도록 골캐너를 만들었습니다.",
+			"함께 라운드할 사람을 찾는 조인 글도 모아 보여 줍니다. 원하는 조건을 찾으면 원래 글이 올라온 사이트로 이동해 예약합니다.",
+		],
+		links: [["골캐너 열기", "https://gol-scanner.store/"]],
+		demo: golfDemo,
+		recordsTitle: "가격과 검색 결과를 다룬 기준",
+		records: [
+			{ title: "최저가가 0원으로 보인 이유", steps: [
+				{ label: "원인", text: "한 예약 사이트는 그린피를 공개하지 않을 때 가격에 0을 보냈습니다. 이 값을 그대로 정렬하면 요금을 알 수 없는 티타임이 맨 위에 올라왔습니다." },
+				{ label: "수정", text: "처음에는 해당 사이트에서만 0원을 걸렀습니다. 다른 곳에서도 같은 문제가 생길 수 있어 부킹 데이터의 공통 검증 규칙을 바꿨습니다." },
+				{ label: "결과", text: "그린피가 0원인 항목만 제외합니다. 같은 응답에 들어 있던 정상 요금은 비교 목록에 남습니다." },
+			] },
+			{ title: "빈자리 없음과 조회 실패를 구분하기", steps: [
+				{ label: "조회", text: "사이트별 조회를 동시에 시작하고 각각 8초의 제한을 뒀습니다. 한 곳에서 시간이 초과돼도 다른 곳에서 받은 결과를 반환합니다." },
+				{ label: "표시", text: "정상적으로 조회했지만 조건에 맞는 티타임이 없으면 0건으로 표시합니다. 응답을 받지 못한 사이트에는 조회 실패 문구와 다시 시도할 수 있는 버튼을 표시합니다." },
+			] },
+			{ title: "일부만 받은 결과를 얼마나 오래 보관할까?", steps: [
+				{ label: "기준", text: "검색 결과를 오래 재사용하면 외부 요청은 줄지만, 잠깐 응답하지 못한 사이트가 다음 검색에서도 빠질 수 있습니다." },
+				{ label: "설정", text: "검색 API의 공유 캐시 유효 시간을 정상 응답은 5분, 일부 실패는 1분으로 정했습니다. 모든 사이트의 상태가 오류 또는 시간 초과일 때는 응답을 저장하지 않습니다." },
+			] },
+		],
+		resultsTitle: "검증과 운영",
+		results: [
+			"같은 골프장의 같은 시각에 서로 다른 두 요금이 들어오는 테스트를 작성했습니다. 가격을 비교할 수 있도록 두 결과를 모두 남겼습니다.",
+			"한 곳은 12건을 반환하고 한 곳은 0건인 상황에서 나머지 한 곳의 응답을 지연시켰습니다. 정상 결과 12건과 세 곳의 상태를 함께 반환하는지 테스트했습니다.",
+			"GitHub Actions에서 테스트를 통과한 변경을 Google Cloud Run에 배포하고 서비스 응답을 확인하도록 구성했습니다.",
+		],
+	},
 	"ai-hub": {
-		number: "03", kind: "개인 프로젝트", title: "ai-hub", subtitle: "작업 기록 수집과 한국어 검색",
+		number: "04", kind: "개인 프로젝트", title: "AI-HUB", subtitle: "작업 기록 수집과 한국어 검색",
 		meta: [
 			["Period", "2026.10.22 ~ 운영 중"], ["Team", "개인 프로젝트, 1인"],
 			["Role", "설계, 구현, 운영"], ["Technology", "Python, Java 21, Spring Boot, Lucene, SQLite, Ollama, MCP"],
@@ -117,18 +152,18 @@ export const projectDetails: Record<string, ProjectDetail> = {
 		results: ["노트가 바뀐 부분만 다시 색인합니다.", "검색 평가 점수를 기록해 결과가 어떻게 달라지는지 확인합니다.", "2026년 12월 기준 커밋 900여 개와 자동 테스트 4,400여 개를 관리합니다."],
 	},
 	"blog-automation": {
-		number: "04", kind: "개인 프로젝트", title: "블로그 운영 자동화", subtitle: "소재 선정부터 검수와 임시저장까지",
+		number: "05", kind: "개인 프로젝트", title: "블로그 및 SNS 자동화", subtitle: "원고 검수부터 Threads와 인스타그램 게시까지",
 		meta: [
 			["Period", "2026.09.01 ~ 운영 중"], ["Team", "개인 프로젝트, 1인"],
-			["Role", "설계, 구현, 운영"], ["Technology", "Python, SQLite, 브라우저 자동화, Ollama, 클라우드 LLM"],
+			["Role", "설계, 구현, 운영"], ["Technology", "Python, SQLite, 브라우저 자동화, Ollama, Threads API, Instagram API"],
 		],
 		overview: [
 			"뉴스 소재를 고른 뒤 초안을 작성하고 수치와 형식을 검사합니다. 문장을 다듬고 사실을 확인한 뒤 편집기에 저장합니다. 각 단계의 결과는 원고별로 기록합니다.",
-			"네이버 글은 편집기에 임시저장한 뒤 사람이 발행합니다. 티스토리는 사람이 승인한 글에 한해 자동으로 게시합니다.",
+			"네이버 글은 편집기에 임시저장한 뒤 사람이 발행합니다. 티스토리는 승인한 글만 자동으로 게시합니다. 개발 블로그의 새 글을 Threads에 소개하고 인스타그램에 카드뉴스를 올리는 절차도 구현했습니다.",
 		],
 		links: [],
 		demo: blogDemo,
-		recordsTitle: "원고가 멈췄을 때",
+		recordsTitle: "원고 검수와 SNS 게시",
 		records: [
 			{ title: "어디서부터 다시 시작할지 정하기", steps: [
 				{ text: "SQLite에 원고가 어느 단계를 통과했는지 기록합니다. 프로세스 재시작이나 모델 호출 시간 초과로 멈춘 원고는 한 번 자동으로 재개합니다." },
@@ -138,16 +173,16 @@ export const projectDetails: Record<string, ProjectDetail> = {
 				{ text: "문장을 다듬기 전에 초안의 수치를 기사에서 추린 사실 목록과 대조합니다. 근거가 없는 수치가 남아 있으면 다음 단계로 보내지 않습니다." },
 				{ text: "문장을 고친 뒤 형식 검사에서 탈락하면 직전에 통과한 원고로 되돌립니다." },
 			] },
-			{ title: "로컬 모델과 클라우드 모델의 역할", steps: [
-				{ text: "문장 다듬기와 댓글 답글에는 PC에서 실행하는 gemma4를 먼저 씁니다. 로컬 모델이 실패할 때만 클라우드로 넘깁니다." },
-				{ text: "초안 작성과 사실 확인, 검수에는 클라우드 모델을 씁니다." },
+			{ title: "SNS는 언제 게시하고 언제 멈출까?", steps: [
+				{ label: "Threads", text: "개발 블로그에 새 글이 올라오면 소개 글을 작성해 승인을 받습니다. 게시한 글의 ID와 시각을 기록하고 2시간 뒤 원문 링크를 댓글로 답니다." },
+				{ label: "인스타그램", text: "카드뉴스를 게시하기 전에 진행 상태를 기록합니다. 요청을 보낸 뒤 게시 여부를 확인할 수 없으면 자동 게시를 끄고 실제 게시물을 확인할 때까지 기다립니다." },
 			] },
 		],
 		resultsTitle: "운영 기록",
-		results: ["저장 여부가 불분명하면 자동 재시도를 멈추고 사람이 편집기에서 확인하도록 합니다.", "실패한 단계와 사유를 기록해 중단된 원고를 이어서 처리합니다.", "2026년 12월 기준 커밋 880여 개와 자동 테스트 4,400여 개를 관리합니다."],
+		results: ["블로그 글의 저장 여부가 불분명하면 자동 재시도를 멈추고 사람이 편집기에서 확인하도록 합니다.", "Threads는 첫 게시물과 후속 댓글의 처리 상태를 따로 저장합니다.", "인스타그램 카드뉴스가 게시 전 검사를 두 번 연속 통과하지 못하면 자동 게시를 중단합니다."],
 	},
 	settletree: {
-		number: "05", kind: "개인 프로젝트", title: "SettleTree", subtitle: "조직별 정산 승인과 수수료 배분",
+		number: "06", kind: "개인 프로젝트", title: "SettleTree", subtitle: "조직별 정산 승인과 수수료 배분",
 		meta: [
 			["Period", "2026.02 ~ 2026.05"], ["Team", "개인 프로젝트, 1인"],
 			["Role", "설계, 구현, 배포 환경 구성"], ["Technology", "Java 17, Spring Boot 3.3.2, Spring Security 6, JPA, QueryDSL, PostgreSQL, Docker, Nginx"],

@@ -40,7 +40,7 @@ export function Intro({ reduced }: { reduced: boolean }) {
 				<svg aria-hidden="true" className="contours" viewBox="0 0 800 800" fill="none" stroke="currentColor">{contours}</svg>
 				<img className="intro-portrait" {...portrait} alt="김가율 인물 사진" decoding="async" fetchPriority="high" />
 			</div>
-			<button className="intro-scroll" type="button" onClick={() => scrollToSection("about", "intro", reduced)} aria-label="소개로 스크롤">
+			<button className="intro-scroll" type="button" onClick={() => scrollToSection("experience", "intro", reduced)} aria-label="회사 경력으로 스크롤">
 				<Icon name="up" />Scroll down
 			</button>
 		</div>

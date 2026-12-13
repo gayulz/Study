@@ -2,7 +2,7 @@
 .detail-cover { display: grid; grid-template-columns: minmax(0,1fr) 26%; gap: 4%; align-items: center; padding-bottom: clamp(36px,5vw,76px); }
 .detail-hero h1 { font-size: clamp(44px, 6.1vw, 92px); font-weight: 640; letter-spacing: -.052em; line-height: 1.1; text-wrap: balance; }
 .detail-subtitle { text-wrap: balance; margin-top: 20px; color: var(--fg-2); font-size: clamp(19px, 1.8vw, 28px); line-height: 1.45; letter-spacing: -.02em; }
-.detail-cover .button { margin-top: 32px; padding: 0 22px; border: 0; border-radius: 40px; color: var(--ink); background: var(--paper); transition: background .25s; }
+.detail-cover .button { padding: 0 22px; border: 0; border-radius: 40px; color: var(--ink); background: var(--paper); transition: background .25s; }
 .detail-cover .button:hover { background: var(--accent); }
 .detail-cover .button .icon { transform: rotate(45deg); }
 .detail-cover .project-art { stroke-width: 1.25; }
@@ -11,8 +11,9 @@
 .meta-item dt { margin-bottom: 10px; color: var(--fg-3); }
 .meta-item dd { max-width: 38em; }
 .detail-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; padding-top: 44px; color: var(--fg-2); font-size: clamp(17px,1.42vw,22px); line-height: 1.65; letter-spacing: -.018em; }
-.detail-links { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 36px; }
-.detail-links .icon { transform: rotate(-45deg); }
+.detail-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+.detail-links .text-link { min-height: 44px; padding-bottom: 0; }
+.detail-links .text-link .icon { transform: rotate(-45deg); }
 .detail-heading { padding-bottom: 32px; border-bottom: 1px solid var(--line-2); }
 .detail-heading h2 { font-size: clamp(32px,4.2vw,62px); text-wrap: balance; }
 .demo-section { padding-block: clamp(48px,5vw,84px); }

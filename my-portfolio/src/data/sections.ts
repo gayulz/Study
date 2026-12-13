@@ -3,9 +3,9 @@ import type { ProjectDetail } from "./detail.ts";
 export interface Section { id: string; token: string }
 
 export const homeSections: Section[] = [
-	{ id: "intro", token: "intro" }, { id: "about", token: "about" },
-	{ id: "skills", token: "skills" }, { id: "projects", token: "projects" },
-	{ id: "experience", token: "experience" }, { id: "education", token: "education" },
+	{ id: "intro", token: "intro" }, { id: "experience", token: "experience" },
+	{ id: "projects", token: "projects" }, { id: "about", token: "about" },
+	{ id: "skills", token: "skills" }, { id: "education", token: "education" },
 	{ id: "github", token: "github" }, { id: "contact", token: "contact" },
 ];
 
