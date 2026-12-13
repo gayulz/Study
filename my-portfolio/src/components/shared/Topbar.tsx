@@ -3,6 +3,7 @@ import type { ProjectDetail } from "../../data/detail.ts";
 import { scrollPage, scrollToSection, useProgress } from "../../hooks/useProgress.ts";
 import type { View } from "../../hooks/useRoute.ts";
 import { Icon } from "./Icon.tsx";
+import { ProfileShare } from "./ProfileShare.tsx";
 
 export function Topbar({ view, detail, reduced, locked, onHome }: {
 	view: View; detail?: ProjectDetail; reduced: boolean; locked: boolean; onHome: () => void;
@@ -48,6 +49,7 @@ export function Topbar({ view, detail, reduced, locked, onHome }: {
 				</a>)}
 			</nav>
 			{detail && <span className="detail-index mono">Project / {detail.number}</span>}
+			<ProfileShare onOpen={() => setExpanded(false)} />
 		</div>
 		<div className="progress-track" aria-hidden="true"><div className="progress-fill" id="progress-fill" style={{ transform: `scaleX(${progress})` }} /></div>
 		{progress > .04 && <button type="button" className="top-button" id="top-button" aria-label={`맨 위로, ${percent}% 읽음, 남은 ${100 - percent}%`} onClick={toTop}>
