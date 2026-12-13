@@ -29,7 +29,7 @@ function ProjectPanel({ project, open, onDetail }: { project: Project; open: boo
 
 export function Projects({ onDetail }: { onDetail: (event: MouseEvent<HTMLAnchorElement>) => void }) {
 	const wide = useMediaQuery("(min-width: 981px)");
-	const [selected, setSelected] = useState<string | null>(projects[0].number);
+	const [selected, setSelected] = useState<string | null>(null);
 	const active = wide && !selected ? projects[0].number : selected;
 	const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const cancelHover = () => clearTimeout(hoverTimer.current);
