@@ -44,6 +44,9 @@ test("홈은 회사 경력을 먼저 보여 주고 회사 프로젝트 뒤에 �
 	assert.deepEqual(personal.slice(0, 3).map(({ slug }) => slug), ["golcanner", "ai-hub", "blog-automation"]);
 	assert.ok(personal[0].links.some(([, url]) => url === "https://gol-scanner.store/"));
 });
+test("홈의 GitHub 목록에는 선정한 공개 프로젝트 네 개만 표시한다", () => {
+	assert.deepEqual(repoData.repositories.map(({ name }) => name), ["multi-level-fee", "WhatDevice", "wedding", "DevLog_Vault"]);
+});
 test("모든 프로젝트는 목록과 상세에서 한 번씩 보이고 같은 번호를 쓴다", () => {
 	assert.deepEqual(projectData.projects.map(({ slug }) => slug).sort(), Object.keys(detail.projectDetails).sort());
 	for (const [i, project] of projectData.projects.entries()) {
